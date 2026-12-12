@@ -23,18 +23,41 @@ EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
 IGNORED_EMAIL_PARTS = (
     "noreply",
     "no-reply",
-    "example.com",
+    "example",
     "sentry.io",
     "wixpress",
     "cloudflare",
     "schema.org",
     "w3.org",
+    "abebe",
+    "bikila",
+    "john.doe",
+    "janedoe",
+    "placeholder",
+    "yourname",
+    "sample",
     ".png",
     ".jpg",
     ".jpeg",
     ".svg",
     ".webp",
 )
+HIRING_PREFIXES = (
+    "hr",
+    "jobs",
+    "job",
+    "career",
+    "careers",
+    "recruit",
+    "recruitment",
+    "recruiting",
+    "talent",
+    "intern",
+    "internships",
+    "hiring",
+    "apply",
+)
+GENERAL_PREFIXES = ("hello", "info", "contact", "team", "office")
 
 TECH_KEYWORDS = (
     "intern",
@@ -236,46 +259,66 @@ class DiscoveredLead:
     notes: str
 
 
+def _classify_email(addr: str) -> int:
+    """Return 2 for hiring-specific inbox, 1 for general contact inbox, 0 to reject."""
+    if not addr or "@" not in addr:
+        return 0
+    low = addr.strip().lower()
+    if any(bad in low for bad in IGNORED_EMAIL_PARTS):
+        return 0
+    local = low.split("@", 1)[0]
+    for p in HIRING_PREFIXES:
+        if local == p or local.startswith((f"{p}.", f"{p}-", f"{p}_")):
+            return 2
+    for p in GENERAL_PREFIXES:
+        if local == p or local.startswith((f"{p}.", f"{p}-", f"{p}_")):
+            return 1
+    return 0
+
+
 def extract_email_from_text(text: str) -> str:
-    """Return the most plausible hiring/contact email found in text, or empty string."""
+    """Return only plausible hiring or general company contact emails, never demo/personal addresses."""
     if not text:
         return ""
     candidates = EMAIL_RE.findall(text)
-    prioritized: list[str] = []
-    fallback: list[str] = []
+    hiring: list[str] = []
+    general: list[str] = []
     for raw in candidates:
-        low = raw.lower()
-        if any(bad in low for bad in IGNORED_EMAIL_PARTS):
-            continue
-        if any(low.startswith(prefix) for prefix in ("hr@", "jobs@", "career", "recruit", "talent", "intern", "hello@", "info@")):
-            prioritized.append(raw)
-        else:
-            fallback.append(raw)
-    return (prioritized or fallback or [""])[0]
+        score = _classify_email(raw)
+        if score == 2:
+            hiring.append(raw)
+        elif score == 1:
+            general.append(raw)
+    return (hiring or general or [""])[0]
 
 
 def scrape_contact_email(url: str) -> str:
-    """Best-effort fetch of a company URL (and /contact or /careers) to find a hiring email."""
+    """Best-effort fetch of a company URL (and /careers or /contact) to find a hiring/contact email."""
     if not url or not url.startswith("http"):
         return ""
     base = url.rstrip("/")
-    for target in (base, f"{base}/careers", f"{base}/contact"):
+    found: list[str] = []
+    for target in (f"{base}/careers", f"{base}/contact", base):
         try:
-            resp = requests.get(target, headers=HEADERS, timeout=7)
+            resp = requests.get(target, headers=HEADERS, timeout=5)
             if resp.status_code >= 400:
                 continue
             soup = BeautifulSoup(resp.text, "html.parser")
             for a in soup.select("a[href^='mailto:']"):
                 href = str(a.get("href", ""))
                 mail = href.replace("mailto:", "").split("?")[0].strip()
-                if mail and not any(bad in mail.lower() for bad in IGNORED_EMAIL_PARTS):
-                    return mail
-            email = extract_email_from_text(soup.get_text(" ", strip=True))
-            if email:
-                return email
+                if _classify_email(mail) > 0:
+                    found.append(mail)
+            text_email = extract_email_from_text(soup.get_text(" ", strip=True))
+            if text_email:
+                found.append(text_email)
+        except requests.exceptions.Timeout:
+            if target == base:
+                break
+            continue
         except Exception:
             continue
-    return ""
+    return extract_email_from_text(" ".join(found))
 
 
 def matches_role(title: str, description: str = "") -> bool:
