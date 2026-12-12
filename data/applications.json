@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T22:36:31+03:00",
+  "updated_at": "2026-12-12T23:27:47+03:00",
   "ignored_after_days": 10,
   "applications": [
     {
@@ -9,7 +9,7 @@
       "tier": "ethiopia",
       "work_mode": "hybrid",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "hr@addissoftware.com",
       "recruiter": "",
       "apply_url": "https://swenetix.com",
@@ -18,8 +18,8 @@
       "notes": "Addis Ababa structured developer internship; draft created with CV + Birre screenshots.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:26:48+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:26:48+03:00"
+      "applied_at": "2026-12-12T23:27:06+03:00",
+      "updated_at": "2026-12-12T23:27:06+03:00"
     },
     {
       "id": "APP-0002",
@@ -28,7 +28,7 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "info@triaplc.com",
       "recruiter": "",
       "apply_url": "https://triaplc.com",
@@ -37,8 +37,8 @@
       "notes": "Bole Medhanialem, Addis Ababa; ERP & web/mobile platforms.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:26:48+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:26:48+03:00"
+      "applied_at": "2026-12-12T23:27:07+03:00",
+      "updated_at": "2026-12-12T23:27:07+03:00"
     },
     {
       "id": "APP-0003",
@@ -47,7 +47,7 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "info@zalatechs.com",
       "recruiter": "",
       "apply_url": "https://zalatechs.com",
@@ -56,8 +56,8 @@
       "notes": "Addis Ababa; draft created + also accepts CV upload on website careers portal.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:26:48+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:26:48+03:00"
+      "applied_at": "2026-12-12T23:27:07+03:00",
+      "updated_at": "2026-12-12T23:27:07+03:00"
     },
     {
       "id": "APP-0004",
@@ -66,7 +66,7 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "info@minabtech.com",
       "recruiter": "",
       "apply_url": "https://www.minabtech.com",
@@ -75,8 +75,8 @@
       "notes": "Addis Ababa; structured internship program & HaHuJobs team.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:26:48+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:26:48+03:00"
+      "applied_at": "2026-12-12T23:27:07+03:00",
+      "updated_at": "2026-12-12T23:27:07+03:00"
     },
     {
       "id": "APP-0005",
@@ -85,7 +85,7 @@
       "tier": "ethiopia",
       "work_mode": "hybrid",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "recruitment@icog.et",
       "recruiter": "",
       "apply_url": "https://www.icog-labs.com",
@@ -94,8 +94,8 @@
       "notes": "Addis Ababa AI & software engineering firm.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:26:48+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:26:48+03:00"
+      "applied_at": "2026-12-12T23:27:07+03:00",
+      "updated_at": "2026-12-12T23:27:07+03:00"
     },
     {
       "id": "APP-0006",
@@ -123,17 +123,17 @@
       "tier": "africa_remote",
       "work_mode": "remote",
       "channel": "both",
-      "status": "drafted",
+      "status": "web_todo",
       "contact_email": "info@brolftech.com",
       "recruiter": "",
       "apply_url": "https://brolftech.cloud",
       "gmail_thread_id": "",
       "gmail_draft_id": "r3056542204080451475",
       "notes": "Africa/Ethiopia remote frontend internship challenge.",
-      "reply_summary": "",
+      "reply_summary": "Email bounced (info@brolftech.com undeliverable); apply via website link.",
       "created_at": "2026-12-12T22:26:48+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:26:48+03:00"
+      "applied_at": "2026-12-12T23:27:07+03:00",
+      "updated_at": "2026-12-12T23:27:11+03:00"
     },
     {
       "id": "APP-0008",
@@ -142,7 +142,7 @@
       "tier": "africa_remote",
       "work_mode": "remote",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "hello@sendexa.co",
       "recruiter": "",
       "apply_url": "https://www.sendexa.co/",
@@ -151,8 +151,8 @@
       "notes": "Pan-African remote-first internship; also submit online form on sendexa.co.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:26:48+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:26:48+03:00"
+      "applied_at": "2026-12-12T23:27:08+03:00",
+      "updated_at": "2026-12-12T23:27:08+03:00"
     },
     {
       "id": "APP-0009",
@@ -351,7 +351,7 @@
       "tier": "ethiopia",
       "work_mode": "hybrid",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "info@ashewatechnology.com",
       "recruiter": "",
       "apply_url": "https://ashewatechnology.com/",
@@ -360,8 +360,8 @@
       "notes": "Addis Ababa (Bole / Goro ICT Park); ERP, e-commerce, and custom software solutions. Draft created with CV + Birre screenshots.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:36:24+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:36:24+03:00"
+      "applied_at": "2026-12-12T23:27:08+03:00",
+      "updated_at": "2026-12-12T23:27:08+03:00"
     },
     {
       "id": "APP-0020",
@@ -370,7 +370,7 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "info@wubtechs.com",
       "recruiter": "",
       "apply_url": "https://www.wubtechs.com",
@@ -379,8 +379,8 @@
       "notes": "Addis Ababa; custom web/mobile software + website internship portal. Draft created with CV + Birre screenshots.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:36:24+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:36:24+03:00"
+      "applied_at": "2026-12-12T23:27:08+03:00",
+      "updated_at": "2026-12-12T23:27:08+03:00"
     },
     {
       "id": "APP-0021",
@@ -389,7 +389,7 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "email",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "nylosoft@gmail.com",
       "recruiter": "",
       "apply_url": "https://nylos.et",
@@ -398,8 +398,8 @@
       "notes": "Addis Ababa; multi-track ERP/web internship (frontend track). Draft created with CV + Birre screenshots.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:36:24+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:36:24+03:00"
+      "applied_at": "2026-12-12T23:27:09+03:00",
+      "updated_at": "2026-12-12T23:27:09+03:00"
     },
     {
       "id": "APP-0022",
@@ -408,7 +408,7 @@
       "tier": "ethiopia",
       "work_mode": "hybrid",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "nextgenethiopia@gmail.com",
       "recruiter": "",
       "apply_url": "https://nextgenethiopia.pro.et/",
@@ -417,8 +417,8 @@
       "notes": "Addis Ababa / remote-flexible web & digital learning platforms. Draft created with CV + Birre screenshots.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:36:24+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:36:24+03:00"
+      "applied_at": "2026-12-12T23:27:09+03:00",
+      "updated_at": "2026-12-12T23:27:09+03:00"
     },
     {
       "id": "APP-0023",
@@ -427,7 +427,7 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "info@engochatech.com",
       "recruiter": "",
       "apply_url": "https://engochatech.com/",
@@ -436,8 +436,8 @@
       "notes": "Addis Ababa (22 Mazoria); website design & business software internships. Draft created with CV + Birre screenshots.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:36:24+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-12T22:36:24+03:00"
+      "applied_at": "2026-12-12T23:27:09+03:00",
+      "updated_at": "2026-12-12T23:27:09+03:00"
     },
     {
       "id": "APP-0024",
@@ -446,7 +446,7 @@
       "tier": "africa_remote",
       "work_mode": "remote",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "jobs@pezesha.com",
       "recruiter": "",
       "apply_url": "https://pezesha.com/",
@@ -455,8 +455,179 @@
       "notes": "East/West Africa fintech; subject includes required REF 2026/SOFTWARE INTERN. Draft created with CV + Birre screenshots.",
       "reply_summary": "",
       "created_at": "2026-12-12T22:36:24+03:00",
+      "applied_at": "2026-12-12T23:27:09+03:00",
+      "updated_at": "2026-12-12T23:27:09+03:00"
+    },
+    {
+      "id": "APP-0025",
+      "company": "Hamat Technology Solutions PLC",
+      "role": "Software & Web Support Intern",
+      "tier": "ethiopia",
+      "work_mode": "onsite",
+      "channel": "both",
+      "status": "applied",
+      "contact_email": "hamattechnologysolutions@gmail.com",
+      "recruiter": "",
+      "apply_url": "https://hahu.jobs",
+      "gmail_thread_id": "<179710724542.2424.6230999721020398289@gmail.com>",
+      "gmail_draft_id": "",
+      "notes": "Bole Medhanialem, Addis Ababa; IT & software internship. [Auto-sent via SMTP]",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:28+03:00",
+      "applied_at": "2026-12-12T23:27:28+03:00",
+      "updated_at": "2026-12-12T23:27:28+03:00"
+    },
+    {
+      "id": "APP-0026",
+      "company": "Abyssinia Software",
+      "role": "Web & Software Developer Intern",
+      "tier": "ethiopia",
+      "work_mode": "onsite",
+      "channel": "both",
+      "status": "applied",
+      "contact_email": "abyssiniasoftware1@gmail.com",
+      "recruiter": "",
+      "apply_url": "https://abyssiniasoftware.com",
+      "gmail_thread_id": "<179710725112.2424.4972818791886857268@gmail.com>",
+      "gmail_draft_id": "",
+      "notes": "Addis Ababa software engineering firm; check contact/careers page. [Auto-sent via SMTP]",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:33+03:00",
+      "applied_at": "2026-12-12T23:27:33+03:00",
+      "updated_at": "2026-12-12T23:27:33+03:00"
+    },
+    {
+      "id": "APP-0027",
+      "company": "Apposit LLC",
+      "role": "Junior Web / Software Engineering Intern",
+      "tier": "ethiopia",
+      "work_mode": "hybrid",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://www.apposit.com",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Addis Ababa engineering consultancy building scalable web/mobile platforms.",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:36+03:00",
       "applied_at": "",
-      "updated_at": "2026-12-12T22:36:24+03:00"
+      "updated_at": "2026-12-12T23:27:36+03:00"
+    },
+    {
+      "id": "APP-0028",
+      "company": "Kifiya Financial Technology",
+      "role": "Software / Frontend Engineering Intern",
+      "tier": "ethiopia",
+      "work_mode": "hybrid",
+      "channel": "both",
+      "status": "applied",
+      "contact_email": "info@kifiya.com",
+      "recruiter": "",
+      "apply_url": "https://kifiya.com",
+      "gmail_thread_id": "<179710725682.2424.1531445304278760467@gmail.com>",
+      "gmail_draft_id": "",
+      "notes": "Addis Ababa fintech & digital payment infrastructure leader. [Auto-sent via SMTP]",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:39+03:00",
+      "applied_at": "2026-12-12T23:27:39+03:00",
+      "updated_at": "2026-12-12T23:27:39+03:00"
+    },
+    {
+      "id": "APP-0029",
+      "company": "Chapa Financial Technologies",
+      "role": "Web / Frontend Developer Intern",
+      "tier": "ethiopia",
+      "work_mode": "hybrid",
+      "channel": "both",
+      "status": "applied",
+      "contact_email": "abebe.bikila@chapa.co",
+      "recruiter": "",
+      "apply_url": "https://chapa.co",
+      "gmail_thread_id": "<179710726241.2424.13889698443569202820@gmail.com>",
+      "gmail_draft_id": "",
+      "notes": "Ethiopian payment gateway & developer-first fintech. [Auto-sent via SMTP]",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:44+03:00",
+      "applied_at": "2026-12-12T23:27:44+03:00",
+      "updated_at": "2026-12-12T23:27:44+03:00"
+    },
+    {
+      "id": "APP-0030",
+      "company": "Andela",
+      "role": "Early-Career / Junior Web Developer Network",
+      "tier": "africa_remote",
+      "work_mode": "remote",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://www.andela.com/talent",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Global/Pan-African remote engineering network.",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:47+03:00",
+      "applied_at": "",
+      "updated_at": "2026-12-12T23:27:47+03:00"
+    },
+    {
+      "id": "APP-0031",
+      "company": "ALX / The Room",
+      "role": "Software Engineering Fellowship & Placement",
+      "tier": "africa_remote",
+      "work_mode": "remote",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://www.alxafrica.com",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Pan-African software engineering career pathway.",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:47+03:00",
+      "applied_at": "",
+      "updated_at": "2026-12-12T23:27:47+03:00"
+    },
+    {
+      "id": "APP-0032",
+      "company": "Turing",
+      "role": "Remote Junior Frontend Developer",
+      "tier": "africa_remote",
+      "work_mode": "remote",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://www.turing.com/jobs",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Remote global engineering platform open across Africa.",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:47+03:00",
+      "applied_at": "",
+      "updated_at": "2026-12-12T23:27:47+03:00"
+    },
+    {
+      "id": "APP-0033",
+      "company": "Turaco",
+      "role": "Remote Tech / Software Intern",
+      "tier": "africa_remote",
+      "work_mode": "remote",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://turaco.insure/careers",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Pan-African insurtech operating across East & West Africa.",
+      "reply_summary": "",
+      "created_at": "2026-12-12T23:27:47+03:00",
+      "applied_at": "",
+      "updated_at": "2026-12-12T23:27:47+03:00"
     }
   ],
   "run_logs": [
@@ -479,6 +650,17 @@
       "web_logged": 6,
       "replies_found": 0,
       "summary": "Daily run: checked Gmail drafts/sent (7 prior drafts still pending review, 0 replies); found 12 new opportunities (5 Ethiopia, 4 Africa remote, 3 Global remote), created 6 personalized Gmail drafts with resume + Birre screenshots attached, and logged 6 web-only application portals."
+    },
+    {
+      "timestamp": "2026-12-12T23:27:47+03:00",
+      "ethiopia_found": 5,
+      "africa_found": 4,
+      "global_found": 0,
+      "drafts_created": 0,
+      "emails_sent": 4,
+      "web_logged": 5,
+      "replies_found": 1,
+      "summary": "Automated cloud run: found 9 new leads (ET 5, AF 4, GL 0); auto-sent 4 emails, saved 0 drafts, queued 5 web portals, synced 1 replies."
     }
   ]
 }
