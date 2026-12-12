@@ -286,9 +286,10 @@ def sync_inbox_replies() -> dict[str, int]:
 
             # 2. Reload apps after Sent Mail promotion, then check INBOX for bounces & replies
             apps = load_data().get("applications", [])
-            typ, _ = imap.select("INBOX", readonly=True)
+            typ, _ = imap.select("INBOX", readonly=False)
             if typ == "OK":
                 bounced_emails: set[str] = set()
+                bounce_uids_to_trash: list[bytes] = []
                 for bounce_sender in ("mailer-daemon", "postmaster"):
                     b_status, b_nums = imap.search(None, f'FROM "{bounce_sender}"')
                     if b_status == "OK" and b_nums and b_nums[0].split():
@@ -296,10 +297,34 @@ def sync_inbox_replies() -> dict[str, int]:
                             f_st, b_data = imap.fetch(uid, "(RFC822)")
                             if f_st == "OK" and b_data and isinstance(b_data[0], tuple):
                                 raw_text = b_data[0][1].decode("utf-8", errors="ignore").lower()
-                                for app in apps:
-                                    c_email = app.get("contact_email", "").strip().lower()
-                                    if c_email and app.get("status") == "applied" and c_email in raw_text:
-                                        bounced_emails.add(c_email)
+                                is_bounce = any(
+                                    marker in raw_text
+                                    for marker in (
+                                        "address not found",
+                                        "wasn't delivered",
+                                        "delivery status notification",
+                                        "undelivered mail",
+                                    )
+                                )
+                                if is_bounce:
+                                    bounce_uids_to_trash.append(uid)
+                                    for app in apps:
+                                        c_email = app.get("contact_email", "").strip().lower()
+                                        if c_email and app.get("status") == "applied" and c_email in raw_text:
+                                            bounced_emails.add(c_email)
+
+                # Move confirmed Delivery Status Notification / Address not found bounces out of INBOX to Trash
+                if bounce_uids_to_trash:
+                    for seq in set(bounce_uids_to_trash):
+                        for trash_box in ('"[Gmail]/Trash"', '"[Gmail]/Bin"'):
+                            try:
+                                c_res, _ = imap.copy(seq, trash_box)
+                                if c_res == "OK":
+                                    break
+                            except Exception:
+                                continue
+                        imap.store(seq, "+FLAGS", "\\Deleted")
+                    imap.expunge()
 
                 for app in apps:
                     c_email = app.get("contact_email", "").strip().lower()
