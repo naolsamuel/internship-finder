@@ -284,7 +284,8 @@ def sync_inbox_replies() -> dict[str, int]:
                                 promoted += 1
                     break
 
-            # 2. Check INBOX for bounces (mailer-daemon / postmaster) & replies
+            # 2. Reload apps after Sent Mail promotion, then check INBOX for bounces & replies
+            apps = load_data().get("applications", [])
             typ, _ = imap.select("INBOX", readonly=True)
             if typ == "OK":
                 bounced_emails: set[str] = set()

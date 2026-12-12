@@ -35,5 +35,8 @@ jobs:
           git config user.name "Internship Finder Bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/applications.json dashboard.html
-          git diff --cached --quiet || git commit -m "chore: daily internship auto-apply update"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: daily internship auto-apply update"
+          fi
+          git pull --rebase --autostash origin main
+          git push origin main
