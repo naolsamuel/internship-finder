@@ -14,6 +14,8 @@ from email.utils import make_msgid, parseaddr
 from pathlib import Path
 from typing import Any
 
+import requests
+
 from cloud_storage import (
     ASSETS_DIR,
     get_drafts_dir,
@@ -37,6 +39,31 @@ def get_smtp_config() -> tuple[str, str]:
 def is_mailer_configured() -> bool:
     user, password = get_smtp_config()
     return bool(user and password)
+
+
+def is_email_domain_valid(email_addr: str) -> bool:
+    """Verify recipient domain has DNS MX or A records via DoH (fail-open on network errors)."""
+    if "@" not in email_addr:
+        return False
+    domain = email_addr.split("@", 1)[1].strip().lower()
+    if not domain or "." not in domain:
+        return False
+    try:
+        for rtype in ("MX", "A"):
+            r = requests.get(
+                "https://dns.google/resolve",
+                params={"name": domain, "type": rtype},
+                timeout=4,
+            )
+            if r.status_code == 200:
+                payload = r.json()
+                if payload.get("Status") == 3:
+                    return False
+                if payload.get("Answer"):
+                    return True
+        return False
+    except Exception:
+        return True
 
 
 def _slug(text: str) -> str:
@@ -97,6 +124,9 @@ def send_application_email(
     user, app_password = get_smtp_config()
     if not user or not app_password:
         raise RuntimeError("GMAIL_USER and GMAIL_APP_PASSWORD must be configured to send emails.")
+
+    if not is_email_domain_valid(to_email):
+        raise ValueError(f"Recipient domain unreachable: {to_email}")
 
     msg = EmailMessage()
     msg["From"] = f"Naol Samuel <{user}>"
@@ -170,13 +200,23 @@ def send_pending_drafts(max_per_batch: int = 15, delay_seconds: float = 4.0) -> 
         if "pezesha" in company.lower() and "REF 2026/SOFTWARE INTERN" not in subject:
             subject = "REF 2026/SOFTWARE INTERN - Naol Samuel"
 
+        if not is_email_domain_valid(to_email):
+            fallback_status = "web_todo" if app.get("apply_url") else "rejected"
+            update_application(
+                app["id"],
+                status=fallback_status,
+                reply_summary=f"Skipped send: {to_email} domain not found",
+            )
+            failed += 1
+            continue
+
         try:
             msg_id = send_application_email(to_email, subject, body)
             update_application(
                 app["id"],
                 status="applied",
                 gmail_thread_id=msg_id,
-                notes=f"{app.get('notes', '')} [Auto-sent via Railway SMTP]".strip(),
+                notes=f"{app.get('notes', '')} [Auto-sent via SMTP]".strip(),
             )
             sent += 1
             if sent < len(drafted):
@@ -244,9 +284,36 @@ def sync_inbox_replies() -> dict[str, int]:
                                 promoted += 1
                     break
 
-            # 2. Check INBOX for replies from applied or ignored contacts
+            # 2. Check INBOX for bounces (mailer-daemon / postmaster) & replies
             typ, _ = imap.select("INBOX", readonly=True)
             if typ == "OK":
+                bounced_emails: set[str] = set()
+                for bounce_sender in ("mailer-daemon", "postmaster"):
+                    b_status, b_nums = imap.search(None, f'FROM "{bounce_sender}"')
+                    if b_status == "OK" and b_nums and b_nums[0].split():
+                        for uid in b_nums[0].split()[-25:]:
+                            f_st, b_data = imap.fetch(uid, "(RFC822)")
+                            if f_st == "OK" and b_data and isinstance(b_data[0], tuple):
+                                raw_text = b_data[0][1].decode("utf-8", errors="ignore").lower()
+                                for app in apps:
+                                    c_email = app.get("contact_email", "").strip().lower()
+                                    if c_email and app.get("status") == "applied" and c_email in raw_text:
+                                        bounced_emails.add(c_email)
+
+                for app in apps:
+                    c_email = app.get("contact_email", "").strip().lower()
+                    if app.get("status") == "applied" and c_email in bounced_emails:
+                        fallback_status = "web_todo" if app.get("apply_url") else "rejected"
+                        update_application(
+                            app["id"],
+                            status=fallback_status,
+                            reply_summary=f"Email bounced ({c_email} undeliverable); apply via website link."
+                            if fallback_status == "web_todo"
+                            else f"Email bounced ({c_email} undeliverable).",
+                        )
+                        app["status"] = fallback_status
+                        replies += 1
+
                 for app in apps:
                     if app.get("status") not in ("applied", "ignored"):
                         continue

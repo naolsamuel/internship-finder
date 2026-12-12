@@ -13,6 +13,7 @@ from pathlib import Path
 from cloud_discovery import discover_leads
 from cloud_mailer import (
     compose_cover_letter,
+    is_email_domain_valid,
     is_mailer_configured,
     save_local_draft,
     send_application_email,
@@ -73,7 +74,7 @@ def main() -> int:
     web_logged = 0
 
     for lead in leads:
-        if lead.contact_email:
+        if lead.contact_email and is_email_domain_valid(lead.contact_email):
             subject, body = compose_cover_letter(
                 lead.company, lead.role, lead.tier, lead.work_mode, profile
             )
