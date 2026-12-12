@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -15,6 +16,7 @@ from cloud_mailer import (
     is_mailer_configured,
     save_local_draft,
     send_application_email,
+    send_daily_digest,
     send_pending_drafts,
     sync_inbox_replies,
 )
@@ -158,7 +160,34 @@ def main() -> int:
     if tracker_py.exists():
         subprocess.run([sys.executable, str(tracker_py), "refresh"], check=False)
 
-    print(json.dumps({"summary": summary, "stats": compute_stats(load_data())}, indent=2))
+    final_data = load_data()
+    final_stats = compute_stats(final_data)
+    apps = final_data.get("applications", [])
+
+    if is_mailer_configured():
+        send_daily_digest(summary, final_stats, apps)
+
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_file:
+        st = final_stats.get("by_status", {})
+        md_lines = [
+            "## Internship Finder Analytics",
+            f"**{summary}**",
+            "",
+            "| Total Tracked | Applied | Drafted | Web Queue | Replied | Interview | Ignored | Rejected |",
+            "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+            f"| {final_stats['total']} | {final_stats['submitted']} | {st.get('drafted', 0)} | {st.get('web_todo', 0)} | {st.get('replied', 0)} | {st.get('interview', 0)} | {st.get('ignored', 0)} | {st.get('rejected', 0)} |",
+            "",
+            "### Recent Applications",
+            "| ID | Company | Tier | Status | Contact / Link |",
+            "| :--- | :--- | :--- | :--- | :--- |",
+        ]
+        for a in reversed(apps[-15:]):
+            contact = a.get("contact_email") or a.get("apply_url") or ""
+            md_lines.append(f"| `{a['id']}` | {a['company']} | `{a['tier']}` | `{a['status']}` | {contact} |")
+        Path(summary_file).write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+
+    print(json.dumps({"summary": summary, "stats": final_stats}, indent=2))
     return 0
 
 

@@ -287,3 +287,61 @@ def sync_inbox_replies() -> dict[str, int]:
         logger.warning("IMAP sync error: %s", exc)
 
     return {"promoted": promoted, "replies": replies}
+
+
+def send_daily_digest(summary: str, stats: dict[str, Any], apps: list[dict[str, Any]]) -> bool:
+    """Send a concise daily analytics & web-queue digest email to the candidate's inbox."""
+    user, app_password = get_smtp_config()
+    if not user or not app_password:
+        return False
+
+    profile = load_profile()
+    resume_email = profile.get("candidate", {}).get("resume_email", "").strip()
+    recipients = [user]
+    if resume_email and resume_email.lower() != user.lower():
+        recipients.append(resume_email)
+
+    by_status = stats.get("by_status", {})
+    web_todos = [a for a in apps if a.get("status") == "web_todo"][-8:]
+    recent_applied = [a for a in apps if a.get("status") in ("applied", "replied", "interview")][-10:]
+
+    lines = [
+        "Daily Internship Finder Report",
+        "=" * 32,
+        summary,
+        "",
+        f"Total Tracked: {stats.get('total', 0)}",
+        f"Applied (Submitted): {stats.get('submitted', 0)}",
+        f"Replied: {by_status.get('replied', 0)} | Interview: {by_status.get('interview', 0)} | Rejected: {by_status.get('rejected', 0)}",
+        f"Pending Drafts: {by_status.get('drafted', 0)} | Web Queue: {by_status.get('web_todo', 0)}",
+        "",
+    ]
+
+    if recent_applied:
+        lines.append("Recent Applied / Active:")
+        for a in reversed(recent_applied):
+            lines.append(f"- [{a['status'].upper()}] {a['company']} - {a['role']} ({a.get('contact_email') or a.get('apply_url')})")
+        lines.append("")
+
+    if web_todos:
+        lines.append("Web Portals Waiting (No Email Contact):")
+        for a in reversed(web_todos):
+            lines.append(f"- {a['company']} ({a['role']}): {a.get('apply_url')}")
+
+    msg = EmailMessage()
+    msg["From"] = f"Internship Finder <{user}>"
+    msg["To"] = ", ".join(recipients)
+    msg["Subject"] = (
+        f"[Internship Report] Applied: {stats.get('submitted', 0)} | "
+        f"Replies: {stats.get('responded', 0)} | Total: {stats.get('total', 0)}"
+    )
+    msg.set_content("\n".join(lines))
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+            smtp.login(user, app_password)
+            smtp.send_message(msg)
+        return True
+    except Exception as exc:
+        logger.warning("Daily digest email skipped: %s", type(exc).__name__)
+        return False
