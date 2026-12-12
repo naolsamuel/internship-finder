@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internship Finder Analytics — Naol Samuel</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-2: #19233f;
+      --border: #27345a;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #6c8cff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+      --slate: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .meta-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+    .bar-row {
+      margin-bottom: 12px;
+    }
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    input, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input { flex: 1; min-width: 220px; }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:hover td {
+      background: rgba(108, 140, 255, 0.05);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+    .st-applied { background: rgba(108,140,255,0.18); color: #9ab2ff; }
+    .st-drafted { background: rgba(6,182,212,0.18); color: #67e8f9; }
+    .st-web_todo { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .st-replied { background: rgba(34,197,94,0.18); color: #86efac; }
+    .st-interview { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+    .st-ignored { background: rgba(100,116,139,0.25); color: #cbd5e1; }
+    .st-rejected { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    a { color: #9ab2ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+    }
+    .runs-list {
+      display: grid;
+      gap: 10px;
+    }
+    .run-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+    .run-top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Internship Finder Analytics</h1>
+        <div class="subtitle" id="candidate-sub">Loading profile...</div>
+      </div>
+      <div class="meta-pill" id="last-updated">Last updated: —</div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <h2>Status Breakdown</h2>
+        <div id="status-bars"></div>
+      </div>
+      <div class="card">
+        <h2>Tier Priority Pipeline</h2>
+        <div id="tier-bars"></div>
+      </div>
+      <div class="card">
+        <h2>Outreach Channels</h2>
+        <div id="channel-bars"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 24px;">
+      <h2>Applications & Leads</h2>
+      <div class="controls">
+        <input id="search-input" type="text" placeholder="Search company, role, recruiter, email, or notes..." />
+        <select id="tier-filter">
+          <option value="all">All Tiers</option>
+          <option value="ethiopia">1. Ethiopia (Hybrid / Onsite / Remote)</option>
+          <option value="africa_remote">2. Africa (Full Remote)</option>
+          <option value="global_remote">3. Global (Full Remote)</option>
+        </select>
+        <select id="status-filter">
+          <option value="all">All Statuses</option>
+          <option value="drafted">Drafted (Gmail Review)</option>
+          <option value="web_todo">Web To-Do</option>
+          <option value="applied">Applied</option>
+          <option value="replied">Replied</option>
+          <option value="interview">Interview</option>
+          <option value="ignored">Ignored (No Reply)</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company & Role</th>
+              <th>Tier / Mode</th>
+              <th>Channel & Contact</th>
+              <th>Status</th>
+              <th>Applied / Age</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="apps-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Daily Automation Run History</h2>
+      <div class="runs-list" id="runs-list"></div>
+    </section>
+  </div>
+
+  <script id="tracker-data" type="application/json">{"data": {"updated_at": "2026-12-12T22:36:31+03:00", "ignored_after_days": 10, "applications": [{"id": "APP-0001", "company": "Swenetix Tech (Addis Software)", "role": "Web Development / Software Engineering Intern", "tier": "ethiopia", "work_mode": "hybrid", "channel": "both", "status": "drafted", "contact_email": "hr@addissoftware.com", "recruiter": "", "apply_url": "https://swenetix.com", "gmail_thread_id": "", "gmail_draft_id": "r-4153800738783364991", "notes": "Addis Ababa structured developer internship; draft created with CV + Birre screenshots.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0002", "company": "TRIA PLC", "role": "Web / Software Developer Intern", "tier": "ethiopia", "work_mode": "onsite", "channel": "both", "status": "drafted", "contact_email": "info@triaplc.com", "recruiter": "", "apply_url": "https://triaplc.com", "gmail_thread_id": "", "gmail_draft_id": "r2629338023289333683", "notes": "Bole Medhanialem, Addis Ababa; ERP & web/mobile platforms.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0003", "company": "ZalaTech PLC", "role": "Web / Software Development Intern", "tier": "ethiopia", "work_mode": "onsite", "channel": "both", "status": "drafted", "contact_email": "info@zalatechs.com", "recruiter": "", "apply_url": "https://zalatechs.com", "gmail_thread_id": "", "gmail_draft_id": "r-6629253640133368986", "notes": "Addis Ababa; draft created + also accepts CV upload on website careers portal.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0004", "company": "Minab IT Solutions (MinabTech)", "role": "Software / Web Development Intern", "tier": "ethiopia", "work_mode": "onsite", "channel": "both", "status": "drafted", "contact_email": "info@minabtech.com", "recruiter": "", "apply_url": "https://www.minabtech.com", "gmail_thread_id": "", "gmail_draft_id": "r-6837201017329607493", "notes": "Addis Ababa; structured internship program & HaHuJobs team.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0005", "company": "iCog Labs", "role": "Software / Web Engineering Intern", "tier": "ethiopia", "work_mode": "hybrid", "channel": "both", "status": "drafted", "contact_email": "recruitment@icog.et", "recruiter": "", "apply_url": "https://www.icog-labs.com", "gmail_thread_id": "", "gmail_draft_id": "r-5934103904298448779", "notes": "Addis Ababa AI & software engineering firm.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0006", "company": "AIT Technology", "role": "Student Web / Software Intern", "tier": "ethiopia", "work_mode": "onsite", "channel": "web", "status": "web_todo", "contact_email": "info@aittechworld.com", "recruiter": "", "apply_url": "https://aittechworld.com", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Has dedicated student internship signup form on official website.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0007", "company": "Brolf Tech", "role": "Frontend Web Development Intern", "tier": "africa_remote", "work_mode": "remote", "channel": "both", "status": "drafted", "contact_email": "info@brolftech.com", "recruiter": "", "apply_url": "https://brolftech.cloud", "gmail_thread_id": "", "gmail_draft_id": "r3056542204080451475", "notes": "Africa/Ethiopia remote frontend internship challenge.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0008", "company": "Sendexa", "role": "Remote Software / Web Development Intern", "tier": "africa_remote", "work_mode": "remote", "channel": "both", "status": "drafted", "contact_email": "hello@sendexa.co", "recruiter": "", "apply_url": "https://www.sendexa.co/", "gmail_thread_id": "", "gmail_draft_id": "r9130945109542508928", "notes": "Pan-African remote-first internship; also submit online form on sendexa.co.", "reply_summary": "", "created_at": "2026-12-12T22:26:48+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:48+03:00"}, {"id": "APP-0009", "company": "Bincom Dev Center", "role": "Remote Web / Software Trainee Intern", "tier": "africa_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://bincom.net/vacancy", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Pan-African remote internship/apprenticeship track.", "reply_summary": "", "created_at": "2026-12-12T22:26:49+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:49+03:00"}, {"id": "APP-0010", "company": "Remote4Africa", "role": "Remote Frontend Developer Internships", "tier": "africa_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://remote4africa.com/", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Aggregator for remote African tech & frontend roles.", "reply_summary": "", "created_at": "2026-12-12T22:26:49+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:49+03:00"}, {"id": "APP-0011", "company": "SWYNEX", "role": "Remote Frontend Developer Intern", "tier": "global_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://swynex.com", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Project-based global remote frontend internship.", "reply_summary": "", "created_at": "2026-12-12T22:26:49+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:49+03:00"}, {"id": "APP-0012", "company": "We Work Remotely (Front-End)", "role": "Remote Front-End Developer / Internships", "tier": "global_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://weworkremotely.com/remote-jobs/search?term=front+end", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Global remote front-end job board.", "reply_summary": "", "created_at": "2026-12-12T22:26:49+03:00", "applied_at": "", "updated_at": "2026-12-12T22:26:49+03:00"}, {"id": "APP-0013", "company": "FlexiSAF Edusoft Limited", "role": "AI-Native Frontend Development Intern", "tier": "africa_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://flexisaf.com", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Structured remote frontend internship track across Africa; apply via official careers portal.", "reply_summary": "", "created_at": "2026-12-12T22:36:04+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:04+03:00"}, {"id": "APP-0014", "company": "HNG Internship", "role": "Remote Frontend Track Intern", "tier": "africa_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://hng.tech", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Fast-paced pan-African virtual internship cohort with frontend engineering track.", "reply_summary": "", "created_at": "2026-12-12T22:36:04+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:04+03:00"}, {"id": "APP-0015", "company": "Genesys Tech Hub", "role": "Frontend Web Development Intern (Learnable)", "tier": "africa_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://genesystechhub.com", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Learnable remote/hybrid frontend engineering track covering JS patterns and React.", "reply_summary": "", "created_at": "2026-12-12T22:36:04+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:04+03:00"}, {"id": "APP-0016", "company": "GreatFrontEnd", "role": "Front End Software Engineer Intern", "tier": "global_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://greatfrontend.com/jobs", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Paid global remote frontend internship; form-only portal (email applications discarded).", "reply_summary": "", "created_at": "2026-12-12T22:36:04+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:04+03:00"}, {"id": "APP-0017", "company": "Outreachy", "role": "Remote Open Source / Web Intern", "tier": "global_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://www.outreachy.org/", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "Paid ($7,000 stipend) 3-month global remote open-source internship with web/UI projects.", "reply_summary": "", "created_at": "2026-12-12T22:36:04+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:09+03:00"}, {"id": "APP-0018", "company": "MLH Fellowship", "role": "Software Engineering / Open Source Fellow", "tier": "global_remote", "work_mode": "remote", "channel": "web", "status": "web_todo", "contact_email": "", "recruiter": "", "apply_url": "https://fellowship.mlh.io/", "gmail_thread_id": "", "gmail_draft_id": "", "notes": "12-week global remote internship alternative with stipend and rolling applications.", "reply_summary": "", "created_at": "2026-12-12T22:36:04+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:04+03:00"}, {"id": "APP-0019", "company": "Ashewa Technology Solution S.C.", "role": "ERP / Web Software Developer Intern", "tier": "ethiopia", "work_mode": "hybrid", "channel": "both", "status": "drafted", "contact_email": "info@ashewatechnology.com", "recruiter": "", "apply_url": "https://ashewatechnology.com/", "gmail_thread_id": "", "gmail_draft_id": "r552744968125582143", "notes": "Addis Ababa (Bole / Goro ICT Park); ERP, e-commerce, and custom software solutions. Draft created with CV + Birre screenshots.", "reply_summary": "", "created_at": "2026-12-12T22:36:24+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:24+03:00"}, {"id": "APP-0020", "company": "WubTech Solutions", "role": "Web & Frontend Developer Intern", "tier": "ethiopia", "work_mode": "onsite", "channel": "both", "status": "drafted", "contact_email": "info@wubtechs.com", "recruiter": "", "apply_url": "https://www.wubtechs.com", "gmail_thread_id": "", "gmail_draft_id": "r2401331834275595962", "notes": "Addis Ababa; custom web/mobile software + website internship portal. Draft created with CV + Birre screenshots.", "reply_summary": "", "created_at": "2026-12-12T22:36:24+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:24+03:00"}, {"id": "APP-0021", "company": "NYLOS Software and Systems PLC", "role": "Frontend Engineering Intern", "tier": "ethiopia", "work_mode": "onsite", "channel": "email", "status": "drafted", "contact_email": "nylosoft@gmail.com", "recruiter": "", "apply_url": "https://nylos.et", "gmail_thread_id": "", "gmail_draft_id": "r-2223958260762389368", "notes": "Addis Ababa; multi-track ERP/web internship (frontend track). Draft created with CV + Birre screenshots.", "reply_summary": "", "created_at": "2026-12-12T22:36:24+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:24+03:00"}, {"id": "APP-0022", "company": "NextGen Ethiopia", "role": "Software / Web Developer Intern", "tier": "ethiopia", "work_mode": "hybrid", "channel": "both", "status": "drafted", "contact_email": "nextgenethiopia@gmail.com", "recruiter": "", "apply_url": "https://nextgenethiopia.pro.et/", "gmail_thread_id": "", "gmail_draft_id": "r3566286189950441507", "notes": "Addis Ababa / remote-flexible web & digital learning platforms. Draft created with CV + Birre screenshots.", "reply_summary": "", "created_at": "2026-12-12T22:36:24+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:24+03:00"}, {"id": "APP-0023", "company": "Engocha Technologies", "role": "Website Designer & Developer Intern", "tier": "ethiopia", "work_mode": "onsite", "channel": "both", "status": "drafted", "contact_email": "info@engochatech.com", "recruiter": "", "apply_url": "https://engochatech.com/", "gmail_thread_id": "", "gmail_draft_id": "r1292096115179060819", "notes": "Addis Ababa (22 Mazoria); website design & business software internships. Draft created with CV + Birre screenshots.", "reply_summary": "", "created_at": "2026-12-12T22:36:24+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:24+03:00"}, {"id": "APP-0024", "company": "Pezesha", "role": "Software Engineer Intern (REF 2026/SOFTWARE INTERN)", "tier": "africa_remote", "work_mode": "remote", "channel": "both", "status": "drafted", "contact_email": "jobs@pezesha.com", "recruiter": "", "apply_url": "https://pezesha.com/", "gmail_thread_id": "", "gmail_draft_id": "r6185189648136010701", "notes": "East/West Africa fintech; subject includes required REF 2026/SOFTWARE INTERN. Draft created with CV + Birre screenshots.", "reply_summary": "", "created_at": "2026-12-12T22:36:24+03:00", "applied_at": "", "updated_at": "2026-12-12T22:36:24+03:00"}], "run_logs": [{"timestamp": "2026-12-12T22:26:49+03:00", "ethiopia_found": 6, "africa_found": 4, "global_found": 2, "drafts_created": 7, "web_logged": 5, "replies_found": 0, "summary": "Initial live test run: verified Gmail readonly & create-draft permissions, found 12 tiered opportunities (6 Ethiopia, 4 Africa remote, 2 Global remote), created 7 personalized Gmail drafts with CV + Birre screenshots attached, and logged 5 web application portals."}, {"timestamp": "2026-12-12T22:36:31+03:00", "ethiopia_found": 5, "africa_found": 4, "global_found": 3, "drafts_created": 6, "web_logged": 6, "replies_found": 0, "summary": "Daily run: checked Gmail drafts/sent (7 prior drafts still pending review, 0 replies); found 12 new opportunities (5 Ethiopia, 4 Africa remote, 3 Global remote), created 6 personalized Gmail drafts with resume + Birre screenshots attached, and logged 6 web-only application portals."}]}, "stats": {"total": 24, "submitted": 0, "responded": 0, "response_rate_pct": 0.0, "by_status": {"drafted": 13, "web_todo": 11, "applied": 0, "replied": 0, "interview": 0, "ignored": 0, "rejected": 0}, "by_tier": {"ethiopia": 11, "africa_remote": 8, "global_remote": 5}, "by_channel": {"email": 1, "web": 11, "both": 12}, "total_runs": 2, "updated_at": "2026-12-12T22:36:31+03:00"}, "profile": {"candidate": {"name": "Naol Samuel", "role": "Web Development Intern / Frontend Developer", "year": "2nd-year Computer Science Student (Sep 2025 - Jul 2029)", "university": "Unity University, Addis Ababa, Ethiopia", "phone": "0991172294", "resume_email": "datboinaol@gmail.com", "connected_gmail": "evonautomated@gmail.com", "linkedin": "https://www.linkedin.com/in/naolsamuel/", "github": "", "skills": ["HTML5 & CSS3", "JavaScript (ES6+)", "Responsive Web Design", "DOM Manipulation", "Git & GitHub Version Control", "Web Development", "Software Development", "Video Editing"], "featured_project": {"name": "Birre", "description": "Responsive browser-based expense tracker engineered with pure HTML5, CSS3, and JavaScript featuring custom spending summary algorithms, category breakdowns across six budget areas, real-time total calculations, and persistent localStorage data handling."}}, "search_tiers": [{"id": "ethiopia", "priority": 1, "label": "Ethiopia (Hybrid, Onsite, or Remote)", "work_modes": ["hybrid", "onsite", "remote"], "description": "Ethiopian tech companies, software agencies, startups, and recruiters in Addis Ababa or across Ethiopia."}, {"id": "africa_remote", "priority": 2, "label": "Africa (Full Remote)", "work_modes": ["remote"], "description": "Full-remote tech internships across Africa."}, {"id": "global_remote", "priority": 3, "label": "Global / International (Full Remote)", "work_modes": ["remote"], "description": "Worldwide full-remote tech and web development internships open internationally."}], "assets": {"resume_pdf": "C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/Naol_Samuel_Resume.pdf", "project_images": ["C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/birre-dashboard.png", "C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/birre-history.png", "C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/birre-about.png"]}, "settings": {"ignored_after_days": 10, "daily_target_ethiopia": 5, "daily_target_africa_remote": 4, "daily_target_global_remote": 3, "google_sheet_id": "1QaGFyRsOOLWmfcQV07BjfxjTzCcAzXmMrHAxEI1ZGm8", "google_sheet_url": "https://docs.google.com/spreadsheets/d/1QaGFyRsOOLWmfcQV07BjfxjTzCcAzXmMrHAxEI1ZGm8/edit"}}}</script>
+  <script>
+    const embedded = JSON.parse(document.getElementById("tracker-data").textContent);
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function daysSince(iso) {
+      if (!iso) return null;
+      const d = new Date(iso);
+      if (isNaN(d)) return null;
+      return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+    }
+
+    function renderBarList(containerId, items, total) {
+      const el = document.getElementById(containerId);
+      const denom = Math.max(total, 1);
+      el.innerHTML = items.map(item => `
+        <div class="bar-row">
+          <div class="bar-header">
+            <span>${esc(item.label)}</span>
+            <strong>${item.value}</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.round((item.value / denom) * 100)}%; background:${item.color};"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function render(state) {
+      const { data, stats, profile } = state;
+      const c = profile.candidate || {};
+      document.getElementById("candidate-sub").textContent =
+        `${c.name || ""} • ${c.university || ""} • Gmail: ${c.connected_gmail || ""}`;
+      document.getElementById("last-updated").textContent =
+        `Last updated: ${stats.updated_at ? new Date(stats.updated_at).toLocaleString() : "Never"}`;
+
+      const st = stats.by_status || {};
+      const kpis = [
+        { label: "Total Tracked", value: stats.total, sub: `${stats.total_runs} daily runs` },
+        { label: "Applied", value: stats.submitted, sub: "Emails sent & web submitted" },
+        { label: "Drafted", value: st.drafted || 0, sub: "Ready in Gmail Drafts" },
+        { label: "Web Queue", value: st.web_todo || 0, sub: "Direct links to submit" },
+        { label: "Replied / Interview", value: (st.replied || 0) + (st.interview || 0), sub: `${stats.response_rate_pct}% response rate` },
+        { label: "Ignored", value: st.ignored || 0, sub: `No reply ≥ ${data.ignored_after_days || 10}d` },
+        { label: "Rejected", value: st.rejected || 0, sub: "Closed outcomes" }
+      ];
+      document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+        <div class="card">
+          <div class="kpi-label">${esc(k.label)}</div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-sub">${esc(k.sub)}</div>
+        </div>
+      `).join("");
+
+      renderBarList("status-bars", [
+        { label: "Drafted (Ready in Gmail)", value: st.drafted || 0, color: "var(--cyan)" },
+        { label: "Web To-Do", value: st.web_todo || 0, color: "var(--amber)" },
+        { label: "Applied (Waiting)", value: st.applied || 0, color: "var(--accent)" },
+        { label: "Replied", value: st.replied || 0, color: "var(--green)" },
+        { label: "Interview", value: st.interview || 0, color: "var(--purple)" },
+        { label: "Ignored", value: st.ignored || 0, color: "var(--slate)" },
+        { label: "Rejected", value: st.rejected || 0, color: "var(--red)" }
+      ], stats.total);
+
+      const tr = stats.by_tier || {};
+      renderBarList("tier-bars", [
+        { label: "1. Ethiopia (Hybrid / Onsite / Remote)", value: tr.ethiopia || 0, color: "var(--green)" },
+        { label: "2. Africa (Full Remote)", value: tr.africa_remote || 0, color: "var(--accent)" },
+        { label: "3. Global (Full Remote)", value: tr.global_remote || 0, color: "var(--purple)" }
+      ], stats.total);
+
+      const ch = stats.by_channel || {};
+      renderBarList("channel-bars", [
+        { label: "Email Outreach", value: ch.email || 0, color: "var(--cyan)" },
+        { label: "Web Application", value: ch.web || 0, color: "var(--amber)" },
+        { label: "Email + Web", value: ch.both || 0, color: "var(--green)" }
+      ], stats.total);
+
+      const searchInput = document.getElementById("search-input");
+      const tierFilter = document.getElementById("tier-filter");
+      const statusFilter = document.getElementById("status-filter");
+
+      function drawTable() {
+        const q = searchInput.value.trim().toLowerCase();
+        const tf = tierFilter.value;
+        const sf = statusFilter.value;
+        const apps = (data.applications || []).filter(a => {
+          if (tf !== "all" && a.tier !== tf) return false;
+          if (sf !== "all" && a.status !== sf) return false;
+          if (q) {
+            const hay = [a.company, a.role, a.recruiter, a.contact_email, a.notes, a.reply_summary].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const tbody = document.getElementById("apps-tbody");
+        if (!apps.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="empty">No applications logged yet matching these filters.</td></tr>`;
+          return;
+        }
+
+        const tierNames = {
+          ethiopia: "Ethiopia",
+          africa_remote: "Africa Remote",
+          global_remote: "Global Remote"
+        };
+
+        tbody.innerHTML = apps.slice().reverse().map(a => {
+          const age = daysSince(a.applied_at || a.created_at);
+          const contactParts = [];
+          if (a.recruiter) contactParts.push(`<div><strong>${esc(a.recruiter)}</strong></div>`);
+          if (a.contact_email) contactParts.push(`<div>${esc(a.contact_email)}</div>`);
+          if (a.apply_url) contactParts.push(`<div><a href="${esc(a.apply_url)}" target="_blank" rel="noopener">Open Link</a></div>`);
+          return `
+            <tr>
+              <td>
+                <strong>${esc(a.company)}</strong><br />
+                <span style="color:var(--muted)">${esc(a.role)}</span>
+              </td>
+              <td>
+                ${esc(tierNames[a.tier] || a.tier)}<br />
+                <span style="color:var(--muted)">${esc(a.work_mode || "")}</span>
+              </td>
+              <td>
+                <span style="color:var(--muted); text-transform:capitalize">${esc(a.channel || "")}</span>
+                ${contactParts.join("")}
+              </td>
+              <td><span class="badge st-${esc(a.status)}">${esc((a.status || "").replace("_", " "))}</span></td>
+              <td>
+                ${a.applied_at ? esc(a.applied_at.slice(0, 10)) : esc((a.created_at || "").slice(0, 10))}<br />
+                <span style="color:var(--muted)">${age !== null ? age + "d ago" : ""}</span>
+              </td>
+              <td>
+                ${esc(a.notes || "")}
+                ${a.reply_summary ? `<div style="color:var(--green); margin-top:4px;">Reply: ${esc(a.reply_summary)}</div>` : ""}
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      searchInput.oninput = drawTable;
+      tierFilter.onchange = drawTable;
+      statusFilter.onchange = drawTable;
+      drawTable();
+
+      const runs = (data.run_logs || []).slice().reverse();
+      const runsEl = document.getElementById("runs-list");
+      if (!runs.length) {
+        runsEl.innerHTML = `<div class="empty">No automated runs recorded yet.</div>`;
+      } else {
+        runsEl.innerHTML = runs.map(r => `
+          <div class="run-item">
+            <div class="run-top">
+              <span>${esc(r.timestamp)}</span>
+              <span>ET: ${r.ethiopia_found || 0} • AF: ${r.africa_found || 0} • GL: ${r.global_found || 0} • Drafts: ${r.drafts_created || 0} • Replies: ${r.replies_found || 0}</span>
+            </div>
+            <div>${esc(r.summary || "")}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    render(embedded);
+  </script>
+</body>
+</html>

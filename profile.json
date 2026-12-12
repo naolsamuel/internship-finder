@@ -1,0 +1,66 @@
+{
+  "candidate": {
+    "name": "Naol Samuel",
+    "role": "Web Development Intern / Frontend Developer",
+    "year": "2nd-year Computer Science Student (Sep 2025 - Jul 2029)",
+    "university": "Unity University, Addis Ababa, Ethiopia",
+    "phone": "0991172294",
+    "resume_email": "datboinaol@gmail.com",
+    "connected_gmail": "evonautomated@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/naolsamuel/",
+    "github": "",
+    "skills": [
+      "HTML5 & CSS3",
+      "JavaScript (ES6+)",
+      "Responsive Web Design",
+      "DOM Manipulation",
+      "Git & GitHub Version Control",
+      "Web Development",
+      "Software Development",
+      "Video Editing"
+    ],
+    "featured_project": {
+      "name": "Birre",
+      "description": "Responsive browser-based expense tracker engineered with pure HTML5, CSS3, and JavaScript featuring custom spending summary algorithms, category breakdowns across six budget areas, real-time total calculations, and persistent localStorage data handling."
+    }
+  },
+  "search_tiers": [
+    {
+      "id": "ethiopia",
+      "priority": 1,
+      "label": "Ethiopia (Hybrid, Onsite, or Remote)",
+      "work_modes": ["hybrid", "onsite", "remote"],
+      "description": "Ethiopian tech companies, software agencies, startups, and recruiters in Addis Ababa or across Ethiopia."
+    },
+    {
+      "id": "africa_remote",
+      "priority": 2,
+      "label": "Africa (Full Remote)",
+      "work_modes": ["remote"],
+      "description": "Full-remote tech internships across Africa."
+    },
+    {
+      "id": "global_remote",
+      "priority": 3,
+      "label": "Global / International (Full Remote)",
+      "work_modes": ["remote"],
+      "description": "Worldwide full-remote tech and web development internships open internationally."
+    }
+  ],
+  "assets": {
+    "resume_pdf": "C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/Naol_Samuel_Resume.pdf",
+    "project_images": [
+      "C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/birre-dashboard.png",
+      "C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/birre-history.png",
+      "C:/Users/hp/.gemini/antigravity/scratch/internship-finder/assets/birre-about.png"
+    ]
+  },
+  "settings": {
+    "ignored_after_days": 10,
+    "daily_target_ethiopia": 5,
+    "daily_target_africa_remote": 4,
+    "daily_target_global_remote": 3,
+    "google_sheet_id": "1QaGFyRsOOLWmfcQV07BjfxjTzCcAzXmMrHAxEI1ZGm8",
+    "google_sheet_url": "https://docs.google.com/spreadsheets/d/1QaGFyRsOOLWmfcQV07BjfxjTzCcAzXmMrHAxEI1ZGm8/edit"
+  }
+}

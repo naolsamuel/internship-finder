@@ -1,0 +1,289 @@
+"""Gmail SMTP auto-sender & IMAP reply tracker for 24/7 unattended operation."""
+
+from __future__ import annotations
+
+import email
+import imaplib
+import logging
+import os
+import smtplib
+import time
+from email.header import decode_header
+from email.message import EmailMessage
+from email.utils import make_msgid, parseaddr
+from pathlib import Path
+from typing import Any
+
+from cloud_storage import (
+    ASSETS_DIR,
+    get_drafts_dir,
+    load_data,
+    load_profile,
+    update_application,
+)
+
+logger = logging.getLogger("internship.mailer")
+
+INTERVIEW_WORDS = ("interview", "schedule", "calendly", "google meet", "zoom", "technical assessment", "coding test", "shortlisted")
+REJECT_WORDS = ("unfortunately", "not selected", "regret to inform", "moved forward with other", "other candidates", "position has been filled")
+
+
+def get_smtp_config() -> tuple[str, str]:
+    user = os.environ.get("GMAIL_USER", "").strip()
+    password = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    return user, password
+
+
+def is_mailer_configured() -> bool:
+    user, password = get_smtp_config()
+    return bool(user and password)
+
+
+def _slug(text: str) -> str:
+    clean = "".join(ch.lower() if ch.isalnum() else "_" for ch in text)
+    return "_".join(part for part in clean.split("_") if part)[:50] or "company"
+
+
+def compose_cover_letter(company: str, role: str, tier: str, work_mode: str, profile: dict[str, Any]) -> tuple[str, str]:
+    """Return (subject, markdown_body) tailored to the candidate profile and company."""
+    c = profile.get("candidate", {})
+    name = c.get("name", "Naol Samuel")
+    university = c.get("university", "Unity University, Addis Ababa, Ethiopia")
+    year = c.get("year", "2nd-year Computer Science Student (Sep 2025 - Jul 2029)")
+    phone = c.get("phone", "0991172294")
+    resume_email = c.get("resume_email", "datboinaol@gmail.com")
+    linkedin = c.get("linkedin", "https://www.linkedin.com/in/naolsamuel/")
+    birre = c.get("featured_project", {}).get(
+        "description",
+        "Responsive browser-based expense tracker engineered with pure HTML5, CSS3, and JavaScript featuring custom spending summary algorithms, category breakdowns across six budget areas, real-time total calculations, and persistent localStorage data handling.",
+    )
+
+    location_phrase = (
+        f"{work_mode} in Addis Ababa / Ethiopia"
+        if tier == "ethiopia"
+        else "remotely from Addis Ababa (UTC+3 / EAT)"
+    )
+
+    subject = f"Application for {role} - {name}"
+    body = (
+        f"Dear {company} Hiring Team,\n\n"
+        f"I hope this email finds you well. My name is {name}, and I am a {year} at {university} "
+        f"applying for the {role} opportunity ({location_phrase}).\n\n"
+        f"I specialize in HTML5, CSS3, JavaScript (ES6+), responsive web design, DOM manipulation, and Git/GitHub version control. "
+        f"Recently, I designed and built Birre — {birre}\n\n"
+        f"I have attached my resume (Naol_Samuel_Resume.pdf) along with UI screenshots of Birre so you can review my front-end engineering work directly.\n\n"
+        f"- LinkedIn: {linkedin}\n"
+        f"- Phone: +251 {phone.lstrip('0')}\n"
+        f"- Email: {resume_email}\n\n"
+        f"Thank you for your time and consideration. I would welcome the opportunity to contribute to {company}'s engineering team.\n\n"
+        f"Best regards,\n"
+        f"{name}\n"
+    )
+    return subject, body
+
+
+def save_local_draft(company: str, body: str) -> Path:
+    draft_path = get_drafts_dir() / f"{_slug(company)}.md"
+    draft_path.write_text(body, encoding="utf-8")
+    return draft_path
+
+
+def send_application_email(
+    to_email: str,
+    subject: str,
+    body_text: str,
+) -> str:
+    """Send email via Gmail SMTP SSL with resume + Birre screenshots attached. Returns Message-ID."""
+    user, app_password = get_smtp_config()
+    if not user or not app_password:
+        raise RuntimeError("GMAIL_USER and GMAIL_APP_PASSWORD must be configured to send emails.")
+
+    msg = EmailMessage()
+    msg["From"] = f"Naol Samuel <{user}>"
+    msg["To"] = to_email
+    msg["Reply-To"] = user
+    msg["Subject"] = subject
+    message_id = make_msgid(domain="gmail.com")
+    msg["Message-ID"] = message_id
+    msg.set_content(body_text)
+
+    attachments = [
+        (ASSETS_DIR / "Naol_Samuel_Resume.pdf", "application", "pdf"),
+        (ASSETS_DIR / "birre-dashboard.png", "image", "png"),
+        (ASSETS_DIR / "birre-history.png", "image", "png"),
+    ]
+    for path, maintype, subtype in attachments:
+        if path.exists():
+            msg.add_attachment(
+                path.read_bytes(),
+                maintype=maintype,
+                subtype=subtype,
+                filename=path.name,
+            )
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+        smtp.login(user, app_password)
+        smtp.send_message(msg)
+
+    return message_id
+
+
+def send_pending_drafts(max_per_batch: int = 15, delay_seconds: float = 4.0) -> dict[str, Any]:
+    """Send any applications currently in `drafted` status that have a contact_email."""
+    if not is_mailer_configured():
+        return {"sent": 0, "failed": 0, "skipped": "SMTP not configured"}
+
+    profile = load_profile()
+    data = load_data()
+    drafted = [
+        a for a in data.get("applications", [])
+        if a.get("status") == "drafted" and a.get("contact_email")
+    ][:max_per_batch]
+
+    sent = 0
+    failed = 0
+    for app in drafted:
+        company = app["company"]
+        role = app["role"]
+        tier = app.get("tier", "ethiopia")
+        work_mode = app.get("work_mode", "remote")
+        to_email = app["contact_email"]
+
+        draft_file = get_drafts_dir() / f"{_slug(company)}.md"
+        bundled_dir = Path(__file__).resolve().parent / "drafts"
+        bundled_draft = bundled_dir / f"{_slug(company)}.md"
+        if not bundled_draft.exists() and bundled_dir.exists():
+            first_word = _slug(company).split("_")[0]
+            matches = sorted(bundled_dir.glob(f"{first_word}*.md")) if first_word else []
+            if matches:
+                bundled_draft = matches[0]
+        if draft_file.exists():
+            body = draft_file.read_text(encoding="utf-8")
+            subject = f"Application for {role} - Naol Samuel"
+        elif bundled_draft.exists():
+            body = bundled_draft.read_text(encoding="utf-8")
+            subject = f"Application for {role} - Naol Samuel"
+        else:
+            subject, body = compose_cover_letter(company, role, tier, work_mode, profile)
+            save_local_draft(company, body)
+
+        if "pezesha" in company.lower() and "REF 2026/SOFTWARE INTERN" not in subject:
+            subject = "REF 2026/SOFTWARE INTERN - Naol Samuel"
+
+        try:
+            msg_id = send_application_email(to_email, subject, body)
+            update_application(
+                app["id"],
+                status="applied",
+                gmail_thread_id=msg_id,
+                notes=f"{app.get('notes', '')} [Auto-sent via Railway SMTP]".strip(),
+            )
+            sent += 1
+            if sent < len(drafted):
+                time.sleep(delay_seconds)
+        except Exception as exc:
+            logger.error("Failed sending to %s (%s): %s", company, to_email, exc)
+            failed += 1
+
+    return {"sent": sent, "failed": failed}
+
+
+def _decode_str(raw: str | None) -> str:
+    if not raw:
+        return ""
+    parts = decode_header(raw)
+    out: list[str] = []
+    for val, enc in parts:
+        if isinstance(val, bytes):
+            out.append(val.decode(enc or "utf-8", errors="replace"))
+        else:
+            out.append(str(val))
+    return "".join(out)
+
+
+def _extract_body_snippet(msg: email.message.Message) -> str:
+    text = ""
+    if msg.is_multipart():
+        for part in msg.walk():
+            if part.get_content_type() == "text/plain":
+                payload = part.get_payload(decode=True)
+                if payload:
+                    text = payload.decode(part.get_content_charset() or "utf-8", errors="replace")
+                    break
+    else:
+        payload = msg.get_payload(decode=True)
+        if payload:
+            text = payload.decode(msg.get_content_charset() or "utf-8", errors="replace")
+    return " ".join(text.split())[:220]
+
+
+def sync_inbox_replies() -> dict[str, int]:
+    """Check Gmail Sent + Inbox via IMAP to promote sent drafts and detect replies."""
+    user, app_password = get_smtp_config()
+    if not user or not app_password:
+        return {"promoted": 0, "replies": 0}
+
+    data = load_data()
+    apps = data.get("applications", [])
+    promoted = 0
+    replies = 0
+
+    try:
+        with imaplib.IMAP4_SSL("imap.gmail.com", 993) as imap:
+            imap.login(user, app_password)
+
+            # 1. Check Sent Mail for drafted apps that were sent manually
+            for sent_box in ('"[Gmail]/Sent Mail"', '"[Gmail]/Sent"'):
+                typ, _ = imap.select(sent_box, readonly=True)
+                if typ == "OK":
+                    for app in apps:
+                        if app.get("status") == "drafted" and app.get("contact_email"):
+                            status, nums = imap.search(None, f'TO "{app["contact_email"]}"')
+                            if status == "OK" and nums and nums[0].split():
+                                update_application(app["id"], status="applied")
+                                promoted += 1
+                    break
+
+            # 2. Check INBOX for replies from applied or ignored contacts
+            typ, _ = imap.select("INBOX", readonly=True)
+            if typ == "OK":
+                for app in apps:
+                    if app.get("status") not in ("applied", "ignored"):
+                        continue
+                    c_email = app.get("contact_email", "").strip()
+                    if not c_email or "@" not in c_email:
+                        continue
+                    domain = c_email.split("@", 1)[1].lower()
+                    search_term = f'FROM "{c_email}"' if domain in ("gmail.com", "yahoo.com", "outlook.com") else f'FROM "{domain}"'
+                    status, nums = imap.search(None, search_term)
+                    if status != "OK" or not nums or not nums[0].split():
+                        continue
+                    latest_uid = nums[0].split()[-1]
+                    f_status, msg_data = imap.fetch(latest_uid, "(RFC822)")
+                    if f_status != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
+                        continue
+                    parsed = email.message_from_bytes(msg_data[0][1])
+                    sender = parseaddr(parsed.get("From", ""))[1].lower()
+                    if sender == user.lower():
+                        continue
+                    subject = _decode_str(parsed.get("Subject", ""))
+                    snippet = _extract_body_snippet(parsed)
+                    combined = f"{subject} {snippet}".lower()
+
+                    if any(w in combined for w in INTERVIEW_WORDS):
+                        new_status = "interview"
+                    elif any(w in combined for w in REJECT_WORDS):
+                        new_status = "rejected"
+                    else:
+                        new_status = "replied"
+
+                    update_application(
+                        app["id"],
+                        status=new_status,
+                        reply_summary=f"{subject}: {snippet}"[:240],
+                    )
+                    replies += 1
+    except Exception as exc:
+        logger.warning("IMAP sync error: %s", exc)
+
+    return {"promoted": promoted, "replies": replies}

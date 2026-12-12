@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.tmp
+*.pem
+*.key
+*secret*
+*credential*
+*token*
+data/drafts/
+!scripts/tracker.py

@@ -1,0 +1,297 @@
+[
+  {
+    "op": "write",
+    "range": "Analytics!A1:C15",
+    "data": [
+      [
+        "Naol Samuel - Internship Finder Analytics",
+        "Value",
+        "Notes"
+      ],
+      [
+        "Last Updated",
+        "2026-12-12T22:26:49+03:00",
+        "Africa/Addis_Ababa"
+      ],
+      [
+        "Total Tracked",
+        "=COUNTA(Applications!A2:A)",
+        "All discovered opportunities"
+      ],
+      [
+        "Gmail Drafts Ready",
+        "=COUNTIF(Applications!F2:F,\"drafted\")",
+        "Open Gmail Drafts to review & send"
+      ],
+      [
+        "Web Queue (To Apply)",
+        "=COUNTIF(Applications!F2:F,\"web_todo\")",
+        "Web forms waiting for submission"
+      ],
+      [
+        "Applied (Total Submitted)",
+        "=COUNTIF(Applications!F2:F,\"applied\")+COUNTIF(Applications!F2:F,\"replied\")+COUNTIF(Applications!F2:F,\"interview\")+COUNTIF(Applications!F2:F,\"ignored\")+COUNTIF(Applications!F2:F,\"rejected\")",
+        "Sent emails & submitted web apps"
+      ],
+      [
+        "Replied",
+        "=COUNTIF(Applications!F2:F,\"replied\")",
+        "Received response"
+      ],
+      [
+        "Interview",
+        "=COUNTIF(Applications!F2:F,\"interview\")",
+        "Interview stage"
+      ],
+      [
+        "Ignored (No Reply)",
+        "=COUNTIF(Applications!F2:F,\"ignored\")",
+        "No reply >= 10 days"
+      ],
+      [
+        "Rejected",
+        "=COUNTIF(Applications!F2:F,\"rejected\")",
+        "Closed outcome"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "Tier Breakdown",
+        "Count",
+        "Priority"
+      ],
+      [
+        "1. Ethiopia (Hybrid / Onsite / Remote)",
+        "=COUNTIF(Applications!D2:D,\"ethiopia\")",
+        "Priority 1"
+      ],
+      [
+        "2. Africa (Full Remote)",
+        "=COUNTIF(Applications!D2:D,\"africa_remote\")",
+        "Priority 2"
+      ],
+      [
+        "3. Global (Full Remote)",
+        "=COUNTIF(Applications!D2:D,\"global_remote\")",
+        "Priority 3"
+      ]
+    ]
+  },
+  {
+    "op": "write",
+    "range": "Applications!A1:L13",
+    "data": [
+      [
+        "ID",
+        "Company",
+        "Role",
+        "Tier",
+        "Work Mode",
+        "Status",
+        "Channel",
+        "Contact Email",
+        "Apply URL",
+        "Created Date",
+        "Applied Date",
+        "Notes / Reply Summary"
+      ],
+      [
+        "APP-0001",
+        "Swenetix Tech (Addis Software)",
+        "Web Development / Software Engineering Intern",
+        "ethiopia",
+        "hybrid",
+        "drafted",
+        "both",
+        "hr@addissoftware.com",
+        "https://swenetix.com",
+        "2026-12-12",
+        "",
+        "Addis Ababa structured developer internship; draft created with CV + Birre screenshots."
+      ],
+      [
+        "APP-0002",
+        "TRIA PLC",
+        "Web / Software Developer Intern",
+        "ethiopia",
+        "onsite",
+        "drafted",
+        "both",
+        "info@triaplc.com",
+        "https://triaplc.com",
+        "2026-12-12",
+        "",
+        "Bole Medhanialem, Addis Ababa; ERP & web/mobile platforms."
+      ],
+      [
+        "APP-0003",
+        "ZalaTech PLC",
+        "Web / Software Development Intern",
+        "ethiopia",
+        "onsite",
+        "drafted",
+        "both",
+        "info@zalatechs.com",
+        "https://zalatechs.com",
+        "2026-12-12",
+        "",
+        "Addis Ababa; draft created + also accepts CV upload on website careers portal."
+      ],
+      [
+        "APP-0004",
+        "Minab IT Solutions (MinabTech)",
+        "Software / Web Development Intern",
+        "ethiopia",
+        "onsite",
+        "drafted",
+        "both",
+        "info@minabtech.com",
+        "https://www.minabtech.com",
+        "2026-12-12",
+        "",
+        "Addis Ababa; structured internship program & HaHuJobs team."
+      ],
+      [
+        "APP-0005",
+        "iCog Labs",
+        "Software / Web Engineering Intern",
+        "ethiopia",
+        "hybrid",
+        "drafted",
+        "both",
+        "recruitment@icog.et",
+        "https://www.icog-labs.com",
+        "2026-12-12",
+        "",
+        "Addis Ababa AI & software engineering firm."
+      ],
+      [
+        "APP-0006",
+        "AIT Technology",
+        "Student Web / Software Intern",
+        "ethiopia",
+        "onsite",
+        "web_todo",
+        "web",
+        "info@aittechworld.com",
+        "https://aittechworld.com",
+        "2026-12-12",
+        "",
+        "Has dedicated student internship signup form on official website."
+      ],
+      [
+        "APP-0007",
+        "Brolf Tech",
+        "Frontend Web Development Intern",
+        "africa_remote",
+        "remote",
+        "drafted",
+        "both",
+        "info@brolftech.com",
+        "https://brolftech.cloud",
+        "2026-12-12",
+        "",
+        "Africa/Ethiopia remote frontend internship challenge."
+      ],
+      [
+        "APP-0008",
+        "Sendexa",
+        "Remote Software / Web Development Intern",
+        "africa_remote",
+        "remote",
+        "drafted",
+        "both",
+        "hello@sendexa.co",
+        "https://www.sendexa.co/",
+        "2026-12-12",
+        "",
+        "Pan-African remote-first internship; also submit online form on sendexa.co."
+      ],
+      [
+        "APP-0009",
+        "Bincom Dev Center",
+        "Remote Web / Software Trainee Intern",
+        "africa_remote",
+        "remote",
+        "web_todo",
+        "web",
+        "",
+        "https://bincom.net/vacancy",
+        "2026-12-12",
+        "",
+        "Pan-African remote internship/apprenticeship track."
+      ],
+      [
+        "APP-0010",
+        "Remote4Africa",
+        "Remote Frontend Developer Internships",
+        "africa_remote",
+        "remote",
+        "web_todo",
+        "web",
+        "",
+        "https://remote4africa.com/",
+        "2026-12-12",
+        "",
+        "Aggregator for remote African tech & frontend roles."
+      ],
+      [
+        "APP-0011",
+        "SWYNEX",
+        "Remote Frontend Developer Intern",
+        "global_remote",
+        "remote",
+        "web_todo",
+        "web",
+        "",
+        "https://swynex.com",
+        "2026-12-12",
+        "",
+        "Project-based global remote frontend internship."
+      ],
+      [
+        "APP-0012",
+        "We Work Remotely (Front-End)",
+        "Remote Front-End Developer / Internships",
+        "global_remote",
+        "remote",
+        "web_todo",
+        "web",
+        "",
+        "https://weworkremotely.com/remote-jobs/search?term=front+end",
+        "2026-12-12",
+        "",
+        "Global remote front-end job board."
+      ]
+    ]
+  },
+  {
+    "op": "write",
+    "range": "Daily Runs!A1:H2",
+    "data": [
+      [
+        "Timestamp",
+        "Ethiopia Found",
+        "Africa Found",
+        "Global Found",
+        "Drafts Created",
+        "Web Logged",
+        "Replies Found",
+        "Summary"
+      ],
+      [
+        "2026-12-12T22:26:49+03:00",
+        6,
+        4,
+        2,
+        7,
+        5,
+        0,
+        "Initial live test run: verified Gmail readonly & create-draft permissions, found 12 tiered opportunities (6 Ethiopia, 4 Africa remote, 2 Global remote), created 7 personalized Gmail drafts with CV + Birre screenshots attached, and logged 5 web application portals."
+      ]
+    ]
+  }
+]

@@ -1,0 +1,39 @@
+name: Daily Internship Auto-Applier
+
+on:
+  schedule:
+    # 06:00 UTC = 09:00 AM Africa/Addis_Ababa (EAT, UTC+3)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-internship-finder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run daily discovery, auto-apply, and reply sync
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python cloud_runner.py
+
+      - name: Commit updated applications and dashboard
+        run: |
+          git config user.name "Internship Finder Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/applications.json dashboard.html
+          git diff --cached --quiet || git commit -m "chore: daily internship auto-apply update"
+          git push
