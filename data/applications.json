@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T00:00:17+03:00",
+  "updated_at": "2026-12-15T03:48:05+03:00",
   "ignored_after_days": 10,
   "applications": [
     {
@@ -66,17 +66,17 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "both",
-      "status": "applied",
+      "status": "replied",
       "contact_email": "info@minabtech.com",
       "recruiter": "",
       "apply_url": "https://www.minabtech.com",
       "gmail_thread_id": "",
       "gmail_draft_id": "r-6837201017329607493",
       "notes": "Addis Ababa; structured internship program & HaHuJobs team.",
-      "reply_summary": "",
+      "reply_summary": "Re: Application for Software / Web Development Intern - Naol Samuel: > > > Dear Naol Samuel, > > Thank you for reaching out and expressing your interest in an internship > with our team. > > While we appreciate your enthusiasm, we are curre",
       "created_at": "2026-12-12T22:26:48+03:00",
       "applied_at": "2026-12-12T23:27:07+03:00",
-      "updated_at": "2026-12-12T23:27:07+03:00"
+      "updated_at": "2026-12-15T03:47:12+03:00"
     },
     {
       "id": "APP-0005",
@@ -761,6 +761,25 @@
       "created_at": "2026-12-14T00:00:17+03:00",
       "applied_at": "",
       "updated_at": "2026-12-14T00:00:17+03:00"
+    },
+    {
+      "id": "APP-0041",
+      "company": "Kudu Technologies",
+      "role": "Web Developer Intern",
+      "tier": "ethiopia",
+      "work_mode": "hybrid",
+      "channel": "both",
+      "status": "applied",
+      "contact_email": "info@kuducorp.com",
+      "recruiter": "",
+      "apply_url": "https://kudutech.com",
+      "gmail_thread_id": "<179729567943.2438.6674108522166965476@gmail.com>",
+      "gmail_draft_id": "",
+      "notes": "Ethiopian web & software development agency. [Auto-sent via SMTP]",
+      "reply_summary": "",
+      "created_at": "2026-12-15T03:48:02+03:00",
+      "applied_at": "2026-12-15T03:48:02+03:00",
+      "updated_at": "2026-12-15T03:48:02+03:00"
     }
   ],
   "run_logs": [
@@ -805,6 +824,17 @@
       "web_logged": 6,
       "replies_found": 1,
       "summary": "Automated cloud run: found 7 new leads (ET 5, AF 2, GL 0); auto-sent 1 emails, saved 0 drafts, queued 6 web portals, synced 1 replies."
+    },
+    {
+      "timestamp": "2026-12-15T03:48:05+03:00",
+      "ethiopia_found": 1,
+      "africa_found": 0,
+      "global_found": 0,
+      "drafts_created": 0,
+      "emails_sent": 1,
+      "web_logged": 0,
+      "replies_found": 1,
+      "summary": "Automated cloud run: found 1 new leads (ET 1, AF 0, GL 0); auto-sent 1 emails, saved 0 drafts, queued 0 web portals, synced 1 replies."
     }
   ]
 }
