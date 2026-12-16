@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Any
 
@@ -59,7 +60,7 @@ HIRING_PREFIXES = (
 )
 GENERAL_PREFIXES = ("hello", "info", "contact", "team", "office")
 
-TECH_KEYWORDS = (
+EARLY_LEVEL_KEYWORDS = (
     "intern",
     "internship",
     "trainee",
@@ -67,7 +68,26 @@ TECH_KEYWORDS = (
     "junior",
     "entry",
     "graduate",
+    "new grad",
+    "student",
     "fellow",
+    "associate",
+)
+SENIOR_BLOCKLIST = (
+    "senior",
+    "sr.",
+    "sr ",
+    "staff ",
+    "principal",
+    "lead ",
+    "tech lead",
+    "team lead",
+    "manager",
+    "director",
+    "architect",
+    "head of",
+    "vp ",
+    "chief ",
 )
 WEB_KEYWORDS = (
     "web",
@@ -101,7 +121,6 @@ AFRICA_KEYWORDS = (
     "egypt",
     "emea",
     "utc+3",
-    "eat",
 )
 WORLDWIDE_KEYWORDS = (
     "worldwide",
@@ -111,9 +130,97 @@ WORLDWIDE_KEYWORDS = (
     "work from anywhere",
     "international",
 )
+RESTRICTED_GEO_KEYWORDS = (
+    "us only",
+    "us-only",
+    "usa only",
+    "united states only",
+    "u.s. only",
+    "remote (us)",
+    "remote, us",
+    "us work authorization",
+    "uk only",
+    "eu only",
+    "canada only",
+    "australia only",
+    "germany",
+    "india)",
+    "remote (india",
+)
 
-# Verified Ethiopian & Pan-African software/tech companies checked live when job boards yield fewer email leads.
 ETHIOPIA_SEED_COMPANIES: list[dict[str, str]] = [
+    {
+        "company": "Kacha DFS",
+        "role": "Web / Frontend Software Intern",
+        "work_mode": "hybrid",
+        "contact_email": "info@kachadfs.com",
+        "apply_url": "https://kacha.et",
+        "notes": "Ethiopian digital financial services & mobile money platform.",
+    },
+    {
+        "company": "Etta Solutions",
+        "role": "Web & Software Engineering Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@ettasolutions.com",
+        "apply_url": "https://ettasolutions.com",
+        "notes": "Addis Ababa mobility & enterprise software company.",
+    },
+    {
+        "company": "WebSprix",
+        "role": "Web & IT Systems Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@websprix.com",
+        "apply_url": "https://websprix.com",
+        "notes": "Addis Ababa ISP, cloud, and digital services company.",
+    },
+    {
+        "company": "EagleLion System Technology",
+        "role": "Frontend / Web Software Intern",
+        "work_mode": "onsite",
+        "contact_email": "",
+        "apply_url": "https://eaglelionsystems.com",
+        "notes": "Addis Ababa fintech & enterprise software engineering firm.",
+    },
+    {
+        "company": "Perago Information Systems",
+        "role": "Web & E-Government Software Intern",
+        "work_mode": "onsite",
+        "contact_email": "",
+        "apply_url": "https://peragosystems.com",
+        "notes": "Addis Ababa enterprise web systems & digital procurement developer.",
+    },
+    {
+        "company": "ArifPay",
+        "role": "Frontend / Payment Web Intern",
+        "work_mode": "hybrid",
+        "contact_email": "",
+        "apply_url": "https://arifpay.net",
+        "notes": "Ethiopian fintech payment processor in Addis Ababa.",
+    },
+    {
+        "company": "Moti Engineering",
+        "role": "Software & IT Support Intern",
+        "work_mode": "onsite",
+        "contact_email": "",
+        "apply_url": "https://motiengineering.com",
+        "notes": "Addis Ababa banking technology & software systems company.",
+    },
+    {
+        "company": "Yegara Host",
+        "role": "Web Developer & Hosting Support Intern",
+        "work_mode": "hybrid",
+        "contact_email": "",
+        "apply_url": "https://yegara.com",
+        "notes": "Ethiopian web hosting & cloud infrastructure provider.",
+    },
+    {
+        "company": "Excellerent Technology Solutions",
+        "role": "Junior Software / Web Engineering Intern",
+        "work_mode": "hybrid",
+        "contact_email": "",
+        "apply_url": "https://excellerent.com",
+        "notes": "Software engineering consultancy with Addis Ababa delivery center.",
+    },
     {
         "company": "Hamat Technology Solutions PLC",
         "role": "Software & Web Support Intern",
@@ -128,7 +235,7 @@ ETHIOPIA_SEED_COMPANIES: list[dict[str, str]] = [
         "work_mode": "onsite",
         "contact_email": "",
         "apply_url": "https://abyssiniasoftware.com",
-        "notes": "Addis Ababa software engineering firm; check contact/careers page.",
+        "notes": "Addis Ababa software engineering firm.",
     },
     {
         "company": "Apposit LLC",
@@ -205,6 +312,62 @@ ETHIOPIA_SEED_COMPANIES: list[dict[str, str]] = [
 ]
 
 AFRICA_SEED_COMPANIES: list[dict[str, str]] = [
+    {
+        "company": "M-KOPA",
+        "role": "Remote Software / Web Engineering Intern",
+        "work_mode": "remote",
+        "contact_email": "info@m-kopa.com",
+        "apply_url": "https://m-kopa.com",
+        "notes": "Pan-African connected fintech across East & West Africa.",
+    },
+    {
+        "company": "SeamlessHR",
+        "role": "Frontend / Web Software Intern",
+        "work_mode": "remote",
+        "contact_email": "hello@seamlesshr.com",
+        "apply_url": "https://seamlesshr.com",
+        "notes": "African enterprise HR SaaS platform.",
+    },
+    {
+        "company": "Kuda",
+        "role": "Junior Frontend / Web Engineer",
+        "work_mode": "remote",
+        "contact_email": "",
+        "apply_url": "https://kuda.com",
+        "notes": "Pan-African digital banking platform.",
+    },
+    {
+        "company": "Chipper Cash",
+        "role": "Software / Frontend Engineering Intern",
+        "work_mode": "remote",
+        "contact_email": "",
+        "apply_url": "https://chippercash.com",
+        "notes": "Cross-border African fintech.",
+    },
+    {
+        "company": "Cowrywise",
+        "role": "Frontend Developer Intern",
+        "work_mode": "remote",
+        "contact_email": "",
+        "apply_url": "https://cowrywise.com",
+        "notes": "African wealth-tech engineering team.",
+    },
+    {
+        "company": "Nala",
+        "role": "Remote Software / Web Intern",
+        "work_mode": "remote",
+        "contact_email": "",
+        "apply_url": "https://nala.com",
+        "notes": "East African payments & cross-border fintech.",
+    },
+    {
+        "company": "LemFi",
+        "role": "Frontend / Web Developer Intern",
+        "work_mode": "remote",
+        "contact_email": "",
+        "apply_url": "https://lemfi.com",
+        "notes": "International remittance & fintech serving Africa.",
+    },
     {
         "company": "Andela",
         "role": "Early-Career / Junior Web Developer Network",
@@ -321,11 +484,171 @@ def scrape_contact_email(url: str) -> str:
     return extract_email_from_text(" ".join(found))
 
 
-def matches_role(title: str, description: str = "") -> bool:
+def matches_role(title: str, description: str = "", allow_untagged_frontend: bool = False) -> bool:
+    t_low = title.lower()
+    if any(bad in t_low for bad in SENIOR_BLOCKLIST):
+        return False
     hay = f"{title} {description}".lower()
     has_web = any(k in hay for k in WEB_KEYWORDS)
-    has_level = any(k in title.lower() for k in TECH_KEYWORDS)
+    has_level = any(k in t_low for k in EARLY_LEVEL_KEYWORDS)
+    if allow_untagged_frontend:
+        is_frontend = any(k in t_low for k in ("frontend", "front-end", "front end", "web developer"))
+        return has_web and (has_level or is_frontend)
     return has_web and has_level
+
+
+def fetch_etcareers_it() -> list[dict[str, str]]:
+    """Fetch live Ethiopian IT/Software postings from etcareers.com."""
+    out: list[dict[str, str]] = []
+    try:
+        r = requests.get("https://etcareers.com/s/it-jobs-in-ethiopia", headers=HEADERS, timeout=10)
+        if r.status_code != 200:
+            return out
+        soup = BeautifulSoup(r.text, "html.parser")
+        for a in soup.select('a[href*="/jobs/"]'):
+            href = str(a.get("href", "")).strip()
+            if not href or href == "/jobs/new":
+                continue
+            title = " ".join(a.get_text(" ", strip=True).split())
+            if len(title) < 6:
+                continue
+            full_url = href if href.startswith("http") else f"https://etcareers.com{href}"
+            out.append({"company": title[:65], "role": "IT / Software Role (Ethiopia)", "url": full_url})
+            if len(out) >= 10:
+                break
+    except Exception as exc:
+        logger.warning("ETCareers fetch failed: %s", exc)
+    return out
+
+
+def fetch_hn_whoishiring() -> list[dict[str, str]]:
+    """Fetch latest 'Ask HN: Who is hiring?' remote early-career/frontend posts with direct emails."""
+    out: list[dict[str, str]] = []
+    try:
+        search = requests.get(
+            "https://hn.algolia.com/api/v1/search_by_date?query=Who+is+hiring&tags=story,author_whoishiring&hitsPerPage=1",
+            headers=HEADERS,
+            timeout=10,
+        )
+        if search.status_code != 200:
+            return out
+        hits = search.json().get("hits", [])
+        if not hits:
+            return out
+        story_id = hits[0].get("objectID")
+        item = requests.get(f"https://hn.algolia.com/api/v1/items/{story_id}", headers=HEADERS, timeout=12)
+        if item.status_code != 200:
+            return out
+
+        for child in item.json().get("children", []):
+            raw_html = child.get("text") or ""
+            txt = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
+            low = txt.lower()
+            if not txt or "remote" not in low:
+                continue
+            if any(skip in low for skip in ("seeking work", "willing to relocate", "closed", "no longer accepting")):
+                continue
+            if any(geo in low for geo in RESTRICTED_GEO_KEYWORDS):
+                continue
+
+            email = extract_email_from_text(txt)
+            if not email:
+                continue
+
+            parts = [p.strip() for p in txt.split("|") if p.strip()]
+            company = re.sub(r"\s*\(https?://[^)]+\)\s*", "", parts[0]).strip(" *:-")[:65] if parts else "HN Startup"
+            if not company or company.lower().startswith("location:"):
+                continue
+            header_low = " | ".join(parts[:4]).lower()
+            if any(onsite in header_low for onsite in ("onsite", "on-site", "in person", "in-person")):
+                continue
+            role_line = parts[1][:85] if len(parts) > 1 else "Remote Web / Software Engineer"
+            first_chunk = f"{company} {role_line} {txt[:260]}".lower()
+            if any(bad in role_line.lower() for bad in SENIOR_BLOCKLIST):
+                continue
+            if not any(k in first_chunk for k in ("intern", "student", "junior", "new grad", "frontend", "front-end", "web", "react", "javascript", "full stack", "full-stack")):
+                continue
+
+            url_match = re.search(r"https?://[^\s)>\"']+", txt)
+            apply_url = url_match.group(0) if url_match else f"https://news.ycombinator.com/item?id={child.get('id')}"
+            is_africa = any(re.search(rf"\b{re.escape(k)}\b", low) for k in AFRICA_KEYWORDS)
+            out.append(
+                {
+                    "company": company,
+                    "role": role_line,
+                    "geo": "Africa / Remote" if is_africa else "Worldwide Remote",
+                    "url": apply_url,
+                    "email": email,
+                    "source": "HN Who is Hiring",
+                }
+            )
+    except Exception as exc:
+        logger.warning("HN Who is Hiring fetch failed: %s", exc)
+    return out
+
+
+def fetch_weworkremotely() -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    try:
+        r = requests.get(
+            "https://weworkremotely.com/categories/remote-front-end-programming-jobs.rss",
+            headers=HEADERS,
+            timeout=12,
+        )
+        if r.status_code != 200:
+            return out
+        root = ET.fromstring(r.text)
+        for item in root.findall("./channel/item"):
+            full_title = item.findtext("title", "").strip()
+            link = item.findtext("link", "").strip()
+            region = item.findtext("region", "Anywhere in the World").strip()
+            desc = BeautifulSoup(item.findtext("description", ""), "html.parser").get_text(" ", strip=True)
+            if ":" in full_title:
+                company, role = [x.strip() for x in full_title.split(":", 1)]
+            else:
+                company, role = full_title, "Front-End Developer"
+            if matches_role(role, desc, allow_untagged_frontend=True):
+                out.append(
+                    {
+                        "company": company,
+                        "role": role,
+                        "geo": region or "Anywhere in the World",
+                        "url": link,
+                        "email": extract_email_from_text(desc),
+                        "source": "WeWorkRemotely",
+                    }
+                )
+    except Exception as exc:
+        logger.warning("WeWorkRemotely fetch failed: %s", exc)
+    return out
+
+
+def fetch_himalayas() -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    try:
+        r = requests.get("https://himalayas.app/jobs/api?limit=50", headers=HEADERS, timeout=12)
+        if r.status_code != 200:
+            return out
+        for j in r.json().get("jobs", []):
+            title = str(j.get("title", ""))
+            desc = BeautifulSoup(str(j.get("description", "")), "html.parser").get_text(" ", strip=True)
+            seniority = " ".join(j.get("seniority") or []).lower()
+            locs = [str(x) for x in (j.get("locationRestrictions") or [])]
+            geo = ", ".join(locs) if locs else "Worldwide"
+            if matches_role(f"{title} {seniority}", desc, allow_untagged_frontend=True):
+                out.append(
+                    {
+                        "company": str(j.get("companyName", "")).strip(),
+                        "role": title.strip(),
+                        "geo": geo,
+                        "url": str(j.get("applicationLink") or j.get("guid") or "").strip(),
+                        "email": extract_email_from_text(desc),
+                        "source": "Himalayas",
+                    }
+                )
+    except Exception as exc:
+        logger.warning("Himalayas fetch failed: %s", exc)
+    return out
 
 
 def fetch_remotive() -> list[dict[str, Any]]:
@@ -389,35 +712,62 @@ def discover_leads(
         seen_companies.add(key)
         return True
 
-    # 1. Tier 1: Ethiopia (verified seed + live contact email discovery)
-    eth_count = 0
+    # 1. Tier 1: Ethiopia (collect email-bearing leads first so web_todo doesn't starve emails)
+    eth_candidates: list[DiscoveredLead] = []
     for item in ETHIOPIA_SEED_COMPANIES:
-        if eth_count >= target_ethiopia:
-            break
+        if record_exists(data, company=item["company"], contact_email=item["contact_email"], apply_url=item["apply_url"]):
+            continue
         email = item["contact_email"]
         if not email and enrich_emails:
             email = scrape_contact_email(item["apply_url"])
-        if can_take(item["company"], email, item["apply_url"]):
-            leads.append(
+        eth_candidates.append(
+            DiscoveredLead(
+                company=item["company"],
+                role=item["role"],
+                tier="ethiopia",
+                work_mode=item["work_mode"],
+                contact_email=email,
+                apply_url=item["apply_url"],
+                notes=item["notes"],
+            )
+        )
+        if sum(1 for x in eth_candidates if x.contact_email) >= target_ethiopia:
+            break
+
+    if len(eth_candidates) < target_ethiopia:
+        for item in fetch_etcareers_it():
+            if record_exists(data, company=item["company"], apply_url=item["url"]):
+                continue
+            email = scrape_contact_email(item["url"]) if enrich_emails else ""
+            eth_candidates.append(
                 DiscoveredLead(
                     company=item["company"],
                     role=item["role"],
                     tier="ethiopia",
-                    work_mode=item["work_mode"],
+                    work_mode="onsite",
                     contact_email=email,
-                    apply_url=item["apply_url"],
-                    notes=item["notes"],
+                    apply_url=item["url"],
+                    notes="Discovered live via ETCareers Ethiopia IT board.",
                 )
             )
-            eth_count += 1
 
-    # 2. Live API pool for Africa Remote & Global Remote
+    eth_candidates.sort(key=lambda x: 0 if x.contact_email else 1)
+    for cand in eth_candidates:
+        if sum(1 for x in leads if x.tier == "ethiopia") >= target_ethiopia:
+            break
+        if can_take(cand.company, cand.contact_email, cand.apply_url):
+            leads.append(cand)
+
+    # 2. Live API pool for Africa Remote & Global Remote (HN direct emails first)
     api_pool: list[dict[str, str]] = []
+    api_pool.extend(fetch_hn_whoishiring())
+    api_pool.extend(fetch_weworkremotely())
+    api_pool.extend(fetch_himalayas())
 
     for j in fetch_remotive():
         title = str(j.get("title", ""))
         desc = str(j.get("description", ""))
-        if matches_role(title, desc):
+        if matches_role(title, desc, allow_untagged_frontend=True):
             api_pool.append(
                 {
                     "company": str(j.get("company_name", "")).strip(),
@@ -432,7 +782,7 @@ def discover_leads(
     for j in fetch_remoteok():
         title = str(j.get("position", ""))
         desc = str(j.get("description", ""))
-        if matches_role(title, desc):
+        if matches_role(title, desc, allow_untagged_frontend=True):
             api_pool.append(
                 {
                     "company": str(j.get("company", "")).strip(),
@@ -447,7 +797,7 @@ def discover_leads(
     for j in fetch_jobicy():
         title = str(j.get("jobTitle", ""))
         desc = str(j.get("jobDescription", ""))
-        if matches_role(title, desc):
+        if matches_role(title, desc, allow_untagged_frontend=True):
             api_pool.append(
                 {
                     "company": str(j.get("companyName", "")).strip(),
@@ -464,7 +814,7 @@ def discover_leads(
             continue
         title = str(j.get("title", ""))
         desc = str(j.get("description", ""))
-        if matches_role(title, desc):
+        if matches_role(title, desc, allow_untagged_frontend=True):
             api_pool.append(
                 {
                     "company": str(j.get("company_name", "")).strip(),
@@ -476,13 +826,17 @@ def discover_leads(
                 }
             )
 
-    # Split API pool into Africa Remote vs Global Remote
+    # Prioritize email-bearing API leads before portal-only leads
+    api_pool.sort(key=lambda x: 0 if x.get("email") else 1)
+
     af_count = 0
     gl_count = 0
 
     for item in api_pool:
         geo_low = item["geo"].lower()
-        is_africa = any(k in geo_low for k in AFRICA_KEYWORDS)
+        if any(bad in geo_low for bad in RESTRICTED_GEO_KEYWORDS):
+            continue
+        is_africa = any(re.search(rf"\b{re.escape(k)}\b", geo_low) for k in AFRICA_KEYWORDS)
         is_global = not geo_low or any(k in geo_low for k in WORLDWIDE_KEYWORDS)
 
         if is_africa and af_count < target_africa:
@@ -494,7 +848,7 @@ def discover_leads(
                         tier="africa_remote",
                         work_mode="remote",
                         contact_email=item["email"],
-                        apply_url=item["apply_url"] if "apply_url" in item else item["url"],
+                        apply_url=item["url"],
                         notes=f"Discovered live via {item['source']} ({item['geo']}).",
                     )
                 )
@@ -514,15 +868,16 @@ def discover_leads(
                 )
                 gl_count += 1
 
-    # Top up Tier 2 (Africa Remote) from verified seed list if live APIs had fewer Africa-specific intern posts
-    for item in AFRICA_SEED_COMPANIES:
-        if af_count >= target_africa:
-            break
-        email = item["contact_email"]
-        if not email and enrich_emails:
-            email = scrape_contact_email(item["apply_url"])
-        if can_take(item["company"], email, item["apply_url"]):
-            leads.append(
+    # Top up Tier 2 (Africa Remote) from verified seed list, prioritizing email-verified companies
+    af_seed_candidates: list[DiscoveredLead] = []
+    if af_count < target_africa:
+        for item in AFRICA_SEED_COMPANIES:
+            if record_exists(data, company=item["company"], contact_email=item["contact_email"], apply_url=item["apply_url"]):
+                continue
+            email = item["contact_email"]
+            if not email and enrich_emails:
+                email = scrape_contact_email(item["apply_url"])
+            af_seed_candidates.append(
                 DiscoveredLead(
                     company=item["company"],
                     role=item["role"],
@@ -533,6 +888,15 @@ def discover_leads(
                     notes=item["notes"],
                 )
             )
-            af_count += 1
+            if sum(1 for x in af_seed_candidates if x.contact_email) >= (target_africa - af_count):
+                break
+
+        af_seed_candidates.sort(key=lambda x: 0 if x.contact_email else 1)
+        for cand in af_seed_candidates:
+            if af_count >= target_africa:
+                break
+            if can_take(cand.company, cand.contact_email, cand.apply_url):
+                leads.append(cand)
+                af_count += 1
 
     return leads
