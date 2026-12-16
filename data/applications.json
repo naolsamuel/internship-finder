@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T03:48:05+03:00",
+  "updated_at": "2026-12-16T04:59:21+03:00",
   "ignored_after_days": 10,
   "applications": [
     {
@@ -835,6 +835,17 @@
       "web_logged": 0,
       "replies_found": 1,
       "summary": "Automated cloud run: found 1 new leads (ET 1, AF 0, GL 0); auto-sent 1 emails, saved 0 drafts, queued 0 web portals, synced 1 replies."
+    },
+    {
+      "timestamp": "2026-12-16T04:59:21+03:00",
+      "ethiopia_found": 0,
+      "africa_found": 0,
+      "global_found": 0,
+      "drafts_created": 0,
+      "emails_sent": 0,
+      "web_logged": 0,
+      "replies_found": 0,
+      "summary": "Automated cloud run: found 0 new leads (ET 0, AF 0, GL 0); auto-sent 0 emails, saved 0 drafts, queued 0 web portals, synced 0 replies."
     }
   ]
 }
