@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T16:13:28+03:00",
+  "updated_at": "2026-12-24T16:23:06+03:00",
   "ignored_after_days": 10,
   "applications": [
     {
@@ -655,7 +655,7 @@
       "tier": "ethiopia",
       "work_mode": "hybrid",
       "channel": "both",
-      "status": "applied",
+      "status": "ignored",
       "contact_email": "contact@qenetech.com",
       "recruiter": "",
       "apply_url": "https://qenetech.com",
@@ -665,7 +665,7 @@
       "reply_summary": "",
       "created_at": "2026-12-14T00:00:14+03:00",
       "applied_at": "2026-12-14T00:00:14+03:00",
-      "updated_at": "2026-12-14T00:00:14+03:00"
+      "updated_at": "2026-12-24T16:22:58+03:00"
     },
     {
       "id": "APP-0036",
@@ -1255,6 +1255,25 @@
       "created_at": "2026-12-23T16:13:28+03:00",
       "applied_at": "",
       "updated_at": "2026-12-23T16:13:28+03:00"
+    },
+    {
+      "id": "APP-0067",
+      "company": "Web Redefine",
+      "role": "Social Media Management Intern",
+      "tier": "global_remote",
+      "work_mode": "remote",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://himalayas.app/companies/web-redefine/jobs/social-media-management-intern?utm_source=api",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Discovered live via Himalayas (Worldwide).",
+      "reply_summary": "",
+      "created_at": "2026-12-24T16:23:06+03:00",
+      "applied_at": "",
+      "updated_at": "2026-12-24T16:23:06+03:00"
     }
   ],
   "run_logs": [
@@ -1401,6 +1420,17 @@
     },
     {
       "timestamp": "2026-12-23T16:13:28+03:00",
+      "ethiopia_found": 0,
+      "africa_found": 0,
+      "global_found": 1,
+      "drafts_created": 0,
+      "emails_sent": 0,
+      "web_logged": 1,
+      "replies_found": 0,
+      "summary": "Automated cloud run: found 1 new leads (ET 0, AF 0, GL 1); auto-sent 0 emails, saved 0 drafts, queued 1 web portals, synced 0 replies."
+    },
+    {
+      "timestamp": "2026-12-24T16:23:06+03:00",
       "ethiopia_found": 0,
       "africa_found": 0,
       "global_found": 1,
