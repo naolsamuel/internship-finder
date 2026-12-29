@@ -1,27 +1,48 @@
 {
   "candidate": {
-    "name": "Naol Samuel",
-    "role": "Web Development Intern / Frontend Developer",
+    "name": "Naol Samuel Tesfaye",
+    "short_name": "Naol Samuel",
+    "role": "Full Stack / Front-End Developer Intern",
     "year": "2nd-year Computer Science Student (Sep 2025 - Jul 2029)",
     "university": "Unity University, Addis Ababa, Ethiopia",
-    "phone": "0991172294",
+    "phone": "+251 991 172 294",
     "resume_email": "datboinaol@gmail.com",
     "connected_gmail": "evonautomated@gmail.com",
     "linkedin": "https://www.linkedin.com/in/naolsamuel/",
-    "github": "",
+    "github": "https://github.com/naolsamuel",
+    "commitment": "six-month unpaid internship",
+    "certificate_request": true,
     "skills": [
       "HTML5 & CSS3",
       "JavaScript (ES6+)",
       "Responsive Web Design",
       "DOM Manipulation",
+      "Single-Page Applications (SPA)",
+      "Socket.IO (Real-Time Updates)",
+      "REST API Integration",
+      "localStorage Persistence",
+      "UI/UX Implementation",
       "Git & GitHub Version Control",
-      "Web Development",
+      "Vercel Deployment",
       "Software Development",
       "Video Editing"
     ],
+    "featured_projects": [
+      {
+        "name": "Relay",
+        "url": "https://relaypm.vercel.app",
+        "description": "a real-time collaborative project management workspace featuring drag-and-drop Kanban boards, private team workspaces, REST API integration, and live Socket.IO updates."
+      },
+      {
+        "name": "Birre",
+        "url": "",
+        "description": "a browser-based expense tracker with custom spending summaries and persistent localStorage data handling."
+      }
+    ],
     "featured_project": {
-      "name": "Birre",
-      "description": "Responsive browser-based expense tracker engineered with pure HTML5, CSS3, and JavaScript featuring custom spending summary algorithms, category breakdowns across six budget areas, real-time total calculations, and persistent localStorage data handling."
+      "name": "Relay",
+      "url": "https://relaypm.vercel.app",
+      "description": "Real-time collaborative project management workspace (relaypm.vercel.app) featuring drag-and-drop Kanban boards, private team workspaces, REST API integration, and live Socket.IO updates."
     }
   },
   "search_tiers": [
@@ -57,6 +78,7 @@
   },
   "settings": {
     "ignored_after_days": 10,
+    "daily_email_limit": 1,
     "daily_target_ethiopia": 5,
     "daily_target_africa_remote": 4,
     "daily_target_global_remote": 3,

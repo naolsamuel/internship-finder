@@ -8,6 +8,7 @@ import logging
 import os
 import smtplib
 import time
+from datetime import datetime, timedelta, timezone
 from email.header import decode_header
 from email.message import EmailMessage
 from email.utils import make_msgid, parseaddr
@@ -23,6 +24,8 @@ from cloud_storage import (
     load_profile,
     update_application,
 )
+
+ADD_TZ = timezone(timedelta(hours=3))
 
 logger = logging.getLogger("internship.mailer")
 
@@ -71,40 +74,50 @@ def _slug(text: str) -> str:
     return "_".join(part for part in clean.split("_") if part)[:50] or "company"
 
 
+def count_sent_today(data: dict[str, Any]) -> int:
+    """Return how many applications were marked applied today in Africa/Addis_Ababa time."""
+    today_str = datetime.now(ADD_TZ).strftime("%Y-%m-%d")
+    count = 0
+    for app in data.get("applications", []):
+        applied_at = (app.get("applied_at") or "").strip()
+        if applied_at.startswith(today_str) and app.get("status") in (
+            "applied",
+            "replied",
+            "interview",
+            "ignored",
+            "rejected",
+        ):
+            count += 1
+    return count
+
+
 def compose_cover_letter(company: str, role: str, tier: str, work_mode: str, profile: dict[str, Any]) -> tuple[str, str]:
-    """Return (subject, markdown_body) tailored to the candidate profile and company."""
+    """Return (subject, body_text) using the candidate's latest Relay + Birre internship template."""
     c = profile.get("candidate", {})
-    name = c.get("name", "Naol Samuel")
-    university = c.get("university", "Unity University, Addis Ababa, Ethiopia")
-    year = c.get("year", "2nd-year Computer Science Student (Sep 2025 - Jul 2029)")
-    phone = c.get("phone", "0991172294")
-    resume_email = c.get("resume_email", "datboinaol@gmail.com")
-    linkedin = c.get("linkedin", "https://www.linkedin.com/in/naolsamuel/")
-    birre = c.get("featured_project", {}).get(
-        "description",
-        "Responsive browser-based expense tracker engineered with pure HTML5, CSS3, and JavaScript featuring custom spending summary algorithms, category breakdowns across six budget areas, real-time total calculations, and persistent localStorage data handling.",
-    )
+    name = c.get("name", "Naol Samuel Tesfaye")
+    phone = c.get("phone", "+251 991 172 294")
+    if not phone.startswith("+"):
+        phone = f"+251 {phone.lstrip('0')}"
+    github = c.get("github", "https://github.com/naolsamuel")
+    commitment = c.get("commitment", "six-month unpaid internship")
 
-    location_phrase = (
-        f"{work_mode} in Addis Ababa / Ethiopia"
-        if tier == "ethiopia"
-        else "remotely from Addis Ababa (UTC+3 / EAT)"
-    )
+    subject = f"Application for Full Stack / Front-End Developer Intern - {name}"
+    if "pezesha" in company.lower():
+        subject = f"REF 2026/SOFTWARE INTERN - {name}"
 
-    subject = f"Application for {role} - {name}"
     body = (
-        f"Dear {company} Hiring Team,\n\n"
-        f"I hope this email finds you well. My name is {name}, and I am a {year} at {university} "
-        f"applying for the {role} opportunity ({location_phrase}).\n\n"
-        f"I specialize in HTML5, CSS3, JavaScript (ES6+), responsive web design, DOM manipulation, and Git/GitHub version control. "
-        f"Recently, I designed and built Birre — {birre}\n\n"
-        f"I have attached my resume (Naol_Samuel_Resume.pdf) along with UI screenshots of Birre so you can review my front-end engineering work directly.\n\n"
-        f"- LinkedIn: {linkedin}\n"
-        f"- Phone: +251 {phone.lstrip('0')}\n"
-        f"- Email: {resume_email}\n\n"
-        f"Thank you for your time and consideration. I would welcome the opportunity to contribute to {company}'s engineering team.\n\n"
+        f"Dear Hiring Team,\n\n"
+        f"I noticed your team is actively looking for engineering talent and wanted to reach out regarding a Full Stack / Front-End Developer internship opportunity.\n\n"
+        f"I am a Computer Science student at Unity University in Addis Ababa with hands-on experience building and deploying responsive web applications using HTML5, CSS3, and JavaScript (ES6+). "
+        f"Most recently, I built Relay (https://relaypm.vercel.app), a real-time collaborative project management workspace featuring drag-and-drop Kanban boards, private team workspaces, REST API integration, and live Socket.IO updates. "
+        f"I also built Birre, a browser-based expense tracker with custom spending summaries and persistent localStorage data handling.\n\n"
+        f"I am willing to commit to a {commitment}, contribute to real projects, and grow through hands-on experience alongside your senior developers. "
+        f"I would also appreciate an internship completion certificate upon successfully completing the training period.\n\n"
+        f"I have attached my resume (Naol_Samuel_Resume.pdf) for your review, and you can also view my code on GitHub at {github}.\n\n"
+        f"Thank you for your time and consideration.\n\n"
         f"Best regards,\n"
         f"{name}\n"
+        f"{phone}\n"
     )
     return subject, body
 
@@ -139,8 +152,6 @@ def send_application_email(
 
     attachments = [
         (ASSETS_DIR / "Naol_Samuel_Resume.pdf", "application", "pdf"),
-        (ASSETS_DIR / "birre-dashboard.png", "image", "png"),
-        (ASSETS_DIR / "birre-history.png", "image", "png"),
     ]
     for path, maintype, subtype in attachments:
         if path.exists():
@@ -158,47 +169,38 @@ def send_application_email(
     return message_id
 
 
-def send_pending_drafts(max_per_batch: int = 15, delay_seconds: float = 4.0) -> dict[str, Any]:
-    """Send any applications currently in `drafted` status that have a contact_email."""
+def send_pending_drafts(max_per_batch: int = 1, delay_seconds: float = 4.0) -> dict[str, Any]:
+    """Send up to max_per_batch valid queued `drafted` applications using the latest CV and Relay template."""
     if not is_mailer_configured():
         return {"sent": 0, "failed": 0, "skipped": "SMTP not configured"}
+    if max_per_batch <= 0:
+        return {"sent": 0, "failed": 0, "skipped": "daily limit reached"}
 
     profile = load_profile()
     data = load_data()
+    # Prioritize Tier 1 (ethiopia) -> Tier 2 (africa_remote) -> Tier 3 (global_remote)
+    tier_rank = {"ethiopia": 0, "africa_remote": 1, "global_remote": 2}
     drafted = [
         a for a in data.get("applications", [])
         if a.get("status") == "drafted" and a.get("contact_email")
-    ][:max_per_batch]
+    ]
+    drafted.sort(key=lambda a: (tier_rank.get(a.get("tier", "global_remote"), 2), a.get("id", "")))
 
     sent = 0
     failed = 0
+    sent_companies: list[str] = []
     for app in drafted:
+        if sent >= max_per_batch:
+            break
         company = app["company"]
         role = app["role"]
         tier = app.get("tier", "ethiopia")
         work_mode = app.get("work_mode", "remote")
         to_email = app["contact_email"]
 
-        draft_file = get_drafts_dir() / f"{_slug(company)}.md"
-        bundled_dir = Path(__file__).resolve().parent / "drafts"
-        bundled_draft = bundled_dir / f"{_slug(company)}.md"
-        if not bundled_draft.exists() and bundled_dir.exists():
-            first_word = _slug(company).split("_")[0]
-            matches = sorted(bundled_dir.glob(f"{first_word}*.md")) if first_word else []
-            if matches:
-                bundled_draft = matches[0]
-        if draft_file.exists():
-            body = draft_file.read_text(encoding="utf-8")
-            subject = f"Application for {role} - Naol Samuel"
-        elif bundled_draft.exists():
-            body = bundled_draft.read_text(encoding="utf-8")
-            subject = f"Application for {role} - Naol Samuel"
-        else:
-            subject, body = compose_cover_letter(company, role, tier, work_mode, profile)
-            save_local_draft(company, body)
-
-        if "pezesha" in company.lower() and "REF 2026/SOFTWARE INTERN" not in subject:
-            subject = "REF 2026/SOFTWARE INTERN - Naol Samuel"
+        # Always compose with the latest Relay + Birre + updated CV template
+        subject, body = compose_cover_letter(company, role, tier, work_mode, profile)
+        save_local_draft(company, body)
 
         if not is_email_domain_valid(to_email):
             fallback_status = "web_todo" if app.get("apply_url") else "rejected"
@@ -219,13 +221,14 @@ def send_pending_drafts(max_per_batch: int = 15, delay_seconds: float = 4.0) -> 
                 notes=f"{app.get('notes', '')} [Auto-sent via SMTP]".strip(),
             )
             sent += 1
-            if sent < len(drafted):
+            sent_companies.append(f"{company} ({to_email})")
+            if sent < max_per_batch:
                 time.sleep(delay_seconds)
         except Exception as exc:
             logger.error("Failed sending to %s (%s): %s", company, to_email, exc)
             failed += 1
 
-    return {"sent": sent, "failed": failed}
+    return {"sent": sent, "failed": failed, "sent_companies": sent_companies}
 
 
 def _decode_str(raw: str | None) -> str:
@@ -395,6 +398,7 @@ def send_daily_digest(summary: str, stats: dict[str, Any], apps: list[dict[str, 
         recipients.append(resume_email)
 
     by_status = stats.get("by_status", {})
+    queued_drafts = by_status.get("drafted", 0)
     web_todos = [a for a in apps if a.get("status") == "web_todo"][-8:]
     recent_applied = [a for a in apps if a.get("status") in ("applied", "replied", "interview")][-10:]
 
@@ -406,9 +410,15 @@ def send_daily_digest(summary: str, stats: dict[str, Any], apps: list[dict[str, 
         f"Total Tracked: {stats.get('total', 0)}",
         f"Applied (Submitted): {stats.get('submitted', 0)}",
         f"Replied: {by_status.get('replied', 0)} | Interview: {by_status.get('interview', 0)} | Rejected: {by_status.get('rejected', 0)}",
-        f"Pending Drafts: {by_status.get('drafted', 0)} | Web Queue: {by_status.get('web_todo', 0)}",
+        f"Queued Emails (1/day runway): {queued_drafts} days | Web Queue: {by_status.get('web_todo', 0)}",
         "",
     ]
+
+    if queued_drafts < 5:
+        lines.append(
+            f"[ACTION NEEDED] Email queue is running low ({queued_drafts} remaining). Add more verified hiring emails to keep daily sending uninterrupted."
+        )
+        lines.append("")
 
     if recent_applied:
         lines.append("Recent Applied / Active:")
@@ -424,9 +434,10 @@ def send_daily_digest(summary: str, stats: dict[str, Any], apps: list[dict[str, 
     msg = EmailMessage()
     msg["From"] = f"Internship Finder <{user}>"
     msg["To"] = ", ".join(recipients)
+    low_flag = " [LOW QUEUE]" if queued_drafts < 5 else ""
     msg["Subject"] = (
-        f"[Internship Report] Applied: {stats.get('submitted', 0)} | "
-        f"Replies: {stats.get('responded', 0)} | Total: {stats.get('total', 0)}"
+        f"[Internship Report]{low_flag} Applied: {stats.get('submitted', 0)} | "
+        f"Queue: {queued_drafts} | Replies: {stats.get('responded', 0)}"
     )
     msg.set_content("\n".join(lines))
 

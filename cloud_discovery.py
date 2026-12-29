@@ -67,11 +67,34 @@ EARLY_LEVEL_KEYWORDS = (
     "apprentice",
     "junior",
     "entry",
+    "entry-level",
     "graduate",
     "new grad",
     "student",
     "fellow",
-    "associate",
+)
+NON_DEV_BLOCKLIST = (
+    "counsel",
+    "legal",
+    "attorney",
+    "lawyer",
+    "social media",
+    "marketing",
+    "sales",
+    "accountant",
+    "accounting",
+    "finance",
+    "recruiter",
+    "recruiting",
+    "human resources",
+    "content writer",
+    "copywriter",
+    "customer support",
+    "customer success",
+    "operations",
+    "product manager",
+    "project manager",
+    "business development",
 )
 SENIOR_BLOCKLIST = (
     "senior",
@@ -309,6 +332,142 @@ ETHIOPIA_SEED_COMPANIES: list[dict[str, str]] = [
         "apply_url": "https://kudutech.com",
         "notes": "Ethiopian web & software development agency.",
     },
+    {
+        "company": "Nexyovi Technologies",
+        "role": "Software Engineering Intern",
+        "work_mode": "hybrid",
+        "contact_email": "contact@nexyovi.com",
+        "apply_url": "https://www.nexyovi.com",
+        "notes": "Bole Road, Addis Ababa; structured software engineering internships (React, Next.js, Node, Cloud).",
+    },
+    {
+        "company": "Vintage Technologies PLC",
+        "role": "Dashboard / Frontend Developer Intern",
+        "work_mode": "onsite",
+        "contact_email": "marketing@vintechplc.com",
+        "apply_url": "https://vintechplc.com",
+        "notes": "Meskel Flower, Addis Ababa; products include Emebet Jobs & Maraki.",
+    },
+    {
+        "company": "Epion Computer Solutions",
+        "role": "Website & Software Development Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@epioncss.com",
+        "apply_url": "https://epioncss.com",
+        "notes": "Gollagul Tower, 22 Mazoria, Addis Ababa; ongoing web & custom software internships.",
+    },
+    {
+        "company": "Blue Ocean Creatives",
+        "role": "Software & Web Development Intern",
+        "work_mode": "onsite",
+        "contact_email": "contact@blueoceancreatives.com",
+        "apply_url": "https://blueoceancreatives.com/",
+        "notes": "Haya Hulet, Addis Ababa; custom digital solutions, ERP & web platforms.",
+    },
+    {
+        "company": "Orbit Health",
+        "role": "Web & Software Development Intern",
+        "work_mode": "hybrid",
+        "contact_email": "career@orbithealth.co",
+        "apply_url": "https://orbithealth.co",
+        "notes": "Addis Ababa; digital health & EMR software pioneer.",
+    },
+    {
+        "company": "Birrama Digital Commerce PLC",
+        "role": "Software Engineering Intern",
+        "work_mode": "hybrid",
+        "contact_email": "tamsul@birrama.com",
+        "apply_url": "https://www.birrama.et",
+        "notes": "Addis Ababa (Hayahulet); digital commerce, dashboards & APIs (actively welcomes 2nd/3rd-year CS students).",
+    },
+    {
+        "company": "Shega Media and Technology PLC",
+        "role": "Full-Stack Web Developer Intern",
+        "work_mode": "hybrid",
+        "contact_email": "commercial@shega.org",
+        "apply_url": "https://shega.co",
+        "notes": "Addis Ababa media, data & innovation tech company.",
+    },
+    {
+        "company": "ELCOTECH",
+        "role": "Web & Software Development Intern",
+        "work_mode": "onsite",
+        "contact_email": "ethiomk@elcotech.org",
+        "apply_url": "https://elcotech.org",
+        "notes": "Mexico, Addis Ababa; custom enterprise applications, web/mobile apps & cloud.",
+    },
+    {
+        "company": "Anbessa IT Solutions",
+        "role": "Web & Software Developer Intern",
+        "work_mode": "onsite",
+        "contact_email": "contact@anbessait.com",
+        "apply_url": "https://anbessait.com",
+        "notes": "Addis Ababa website design, software development & ERP agency.",
+    },
+    {
+        "company": "Simbo Software PLC",
+        "role": "Software & Web Development Intern",
+        "work_mode": "onsite",
+        "contact_email": "simbosoftware@gmail.com",
+        "apply_url": "https://simbotechnology.com",
+        "notes": "CMC, Bole, Addis Ababa; software engineering & web design enterprise.",
+    },
+    {
+        "company": "Walet Software",
+        "role": "Web & Software Support Intern",
+        "work_mode": "onsite",
+        "contact_email": "waletsoftware@gmail.com",
+        "apply_url": "https://waletsoftware.com",
+        "notes": "Addis Ababa IT support, software solutions & web services.",
+    },
+    {
+        "company": "ETM Software PLC",
+        "role": "Web & Mobile Software Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@etmsoftwareplc.com",
+        "apply_url": "https://etmsoftwareplc.com",
+        "notes": "Africa Avenue, Addis Ababa; enterprise software, web & mobile apps.",
+    },
+    {
+        "company": "PitronTech",
+        "role": "Web & ERP Developer Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@pitrontech.et",
+        "apply_url": "https://pitrontech.et",
+        "notes": "22 Bata Complex, Addis Ababa; enterprise ERP, fintech & web development.",
+    },
+    {
+        "company": "Ahadubit Technologies PLC",
+        "role": "Web & Odoo Software Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@ahadubit.com",
+        "apply_url": "https://ahadubit.com",
+        "notes": "Megenagna, Addis Ababa; custom web/mobile apps & ERP software.",
+    },
+    {
+        "company": "HillMark Ethiopia PLC",
+        "role": "Software & Web Development Intern",
+        "work_mode": "onsite",
+        "contact_email": "hailua@hillmarkethiopia.com",
+        "apply_url": "https://hillmarkethiopia.com",
+        "notes": "Bole, Addis Ababa; custom software & HillMaster ERP systems.",
+    },
+    {
+        "company": "Abronal Technologies",
+        "role": "Enterprise Web Developer Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@abronal.com",
+        "apply_url": "https://abronal.com",
+        "notes": "Bole, Addis Ababa; hospital/college management systems, ERP & web software.",
+    },
+    {
+        "company": "Jethi Software Development PLC",
+        "role": "Software & Web Developer Intern",
+        "work_mode": "onsite",
+        "contact_email": "info@jethitechnology.com",
+        "apply_url": "https://jethitechnology.com",
+        "notes": "Bulgaria, Addis Ababa; enterprise systems & custom software development.",
+    },
 ]
 
 AFRICA_SEED_COMPANIES: list[dict[str, str]] = [
@@ -408,6 +567,49 @@ AFRICA_SEED_COMPANIES: list[dict[str, str]] = [
         "apply_url": "https://www.wave.com/en/careers/",
         "notes": "African mobile money platform with remote-friendly engineering.",
     },
+    {
+        "company": "Tobams Group",
+        "role": "Remote Frontend Developer Intern",
+        "work_mode": "remote",
+        "contact_email": "theteam@tobamsgroup.com",
+        "apply_url": "https://www.tobamsgroup.com/",
+        "notes": "3-month pan-African remote frontend internship program (React / UI engineering).",
+    },
+    {
+        "company": "Workpay",
+        "role": "Software / Frontend Engineering Intern",
+        "work_mode": "remote",
+        "contact_email": "hello@myworkpay.com",
+        "apply_url": "https://myworkpay.com/company/careers",
+        "notes": "East Africa remote-friendly HR & payroll fintech (UTC+3 aligned).",
+    },
+    {
+        "company": "Grey",
+        "role": "Frontend / Web Engineering Intern",
+        "work_mode": "remote",
+        "contact_email": "hello@grey.co",
+        "apply_url": "https://grey.bamboohr.com/careers",
+        "notes": "Fully remote distributed pan-African fintech for cross-border payments.",
+    },
+    {
+        "company": "Tunga",
+        "role": "Junior / Intern Remote Web Developer",
+        "work_mode": "remote",
+        "contact_email": "hello@tunga.io",
+        "apply_url": "https://tunga.io/jobs",
+        "notes": "Pan-African remote developer network connecting African devs with international tech projects.",
+    },
+]
+
+GLOBAL_SEED_COMPANIES: list[dict[str, str]] = [
+    {
+        "company": "MailerMen",
+        "role": "Global Remote React Frontend Intern",
+        "work_mode": "remote",
+        "contact_email": "support@mailermen.com",
+        "apply_url": "https://mailermen.com",
+        "notes": "3-month worldwide async-friendly remote frontend internship (4h overlap with IST, ideal for EAT UTC+3).",
+    },
 ]
 
 
@@ -488,13 +690,17 @@ def matches_role(title: str, description: str = "", allow_untagged_frontend: boo
     t_low = title.lower()
     if any(bad in t_low for bad in SENIOR_BLOCKLIST):
         return False
-    hay = f"{title} {description}".lower()
-    has_web = any(k in hay for k in WEB_KEYWORDS)
+    if any(bad in t_low for bad in NON_DEV_BLOCKLIST):
+        return False
+    # Require a web/software keyword in the TITLE itself (avoids matching "web" inside marketing/legal descriptions)
+    has_web_title = any(k in t_low for k in WEB_KEYWORDS)
     has_level = any(k in t_low for k in EARLY_LEVEL_KEYWORDS)
+    if not has_web_title:
+        return False
     if allow_untagged_frontend:
-        is_frontend = any(k in t_low for k in ("frontend", "front-end", "front end", "web developer"))
-        return has_web and (has_level or is_frontend)
-    return has_web and has_level
+        is_frontend = any(k in t_low for k in ("frontend", "front-end", "front end", "web developer", "full stack", "full-stack"))
+        return has_level or is_frontend
+    return has_level
 
 
 def fetch_etcareers_it() -> list[dict[str, str]]:
@@ -526,7 +732,7 @@ def fetch_hn_whoishiring() -> list[dict[str, str]]:
     out: list[dict[str, str]] = []
     try:
         search = requests.get(
-            "https://hn.algolia.com/api/v1/search_by_date?query=Who+is+hiring&tags=story,author_whoishiring&hitsPerPage=1",
+            "https://hn.algolia.com/api/v1/search_by_date?query=Who+is+hiring&tags=story,author_whoishiring&hitsPerPage=3",
             headers=HEADERS,
             timeout=10,
         )
@@ -535,12 +741,16 @@ def fetch_hn_whoishiring() -> list[dict[str, str]]:
         hits = search.json().get("hits", [])
         if not hits:
             return out
-        story_id = hits[0].get("objectID")
-        item = requests.get(f"https://hn.algolia.com/api/v1/items/{story_id}", headers=HEADERS, timeout=12)
-        if item.status_code != 200:
-            return out
+        children: list[dict[str, Any]] = []
+        for hit in hits:
+            story_id = hit.get("objectID")
+            if not story_id:
+                continue
+            item = requests.get(f"https://hn.algolia.com/api/v1/items/{story_id}", headers=HEADERS, timeout=12)
+            if item.status_code == 200:
+                children.extend(item.json().get("children", []))
 
-        for child in item.json().get("children", []):
+        for child in children:
             raw_html = child.get("text") or ""
             txt = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
             low = txt.lower()
@@ -898,5 +1108,24 @@ def discover_leads(
             if can_take(cand.company, cand.contact_email, cand.apply_url):
                 leads.append(cand)
                 af_count += 1
+
+    # Top up Tier 3 (Global Remote) from verified seed list
+    if gl_count < target_global:
+        for item in GLOBAL_SEED_COMPANIES:
+            if gl_count >= target_global:
+                break
+            if can_take(item["company"], item["contact_email"], item["apply_url"]):
+                leads.append(
+                    DiscoveredLead(
+                        company=item["company"],
+                        role=item["role"],
+                        tier="global_remote",
+                        work_mode=item["work_mode"],
+                        contact_email=item["contact_email"],
+                        apply_url=item["apply_url"],
+                        notes=item["notes"],
+                    )
+                )
+                gl_count += 1
 
     return leads

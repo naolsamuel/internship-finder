@@ -1,4 +1,4 @@
-"""One-shot CLI runner for GitHub Actions / Cron: sync replies, discover leads, auto-send via Gmail SMTP, and refresh dashboard.html."""
+"""One-shot CLI runner for GitHub Actions / Cron: sync replies, discover leads, queue email leads, send strictly 1 email/day via Gmail SMTP, and refresh dashboard.html."""
 
 from __future__ import annotations
 
@@ -7,16 +7,15 @@ import logging
 import os
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 from cloud_discovery import discover_leads
 from cloud_mailer import (
     compose_cover_letter,
+    count_sent_today,
     is_email_domain_valid,
     is_mailer_configured,
     save_local_draft,
-    send_application_email,
     send_daily_digest,
     send_pending_drafts,
     sync_inbox_replies,
@@ -44,6 +43,7 @@ def main() -> int:
     ensure_seeded()
     profile = load_profile()
     settings = profile.get("settings", {})
+    daily_email_limit = max(1, int(settings.get("daily_email_limit", 1)))
     t_eth = int(settings.get("daily_target_ethiopia", 5))
     t_af = int(settings.get("daily_target_africa_remote", 4))
     t_gl = int(settings.get("daily_target_global_remote", 3))
@@ -52,12 +52,10 @@ def main() -> int:
     refresh_statuses(data)
     save_data(data)
 
+    # 1. Sync Gmail Sent/Inbox replies & bounces first
     sync_res = sync_inbox_replies()
 
-    flushed = {"sent": 0, "failed": 0}
-    if is_mailer_configured():
-        flushed = send_pending_drafts(max_per_batch=15, delay_seconds=3.0)
-
+    # 2. Discover new leads and QUEUE email-bearing ones as `drafted` (paced 1/day instead of bursting)
     leads = discover_leads(
         target_ethiopia=t_eth,
         target_africa=t_af,
@@ -69,63 +67,28 @@ def main() -> int:
     af_found = sum(1 for x in leads if x.tier == "africa_remote")
     gl_found = sum(1 for x in leads if x.tier == "global_remote")
 
-    emails_sent = flushed.get("sent", 0)
     drafts_created = 0
     web_logged = 0
 
     for lead in leads:
         if lead.contact_email and is_email_domain_valid(lead.contact_email):
-            subject, body = compose_cover_letter(
+            _subject, body = compose_cover_letter(
                 lead.company, lead.role, lead.tier, lead.work_mode, profile
             )
             save_local_draft(lead.company, body)
-            if is_mailer_configured():
-                try:
-                    msg_id = send_application_email(lead.contact_email, subject, body)
-                    created, _ = add_application(
-                        company=lead.company,
-                        role=lead.role,
-                        tier=lead.tier,
-                        work_mode=lead.work_mode,
-                        channel="both" if lead.apply_url else "email",
-                        status="applied",
-                        contact_email=lead.contact_email,
-                        apply_url=lead.apply_url,
-                        notes=f"{lead.notes} [Auto-sent via SMTP]".strip(),
-                        message_id=msg_id,
-                    )
-                    if created:
-                        emails_sent += 1
-                        time.sleep(3.0)
-                except Exception as exc:
-                    logger.error("SMTP send failed for %s: %s", lead.company, exc)
-                    created, _ = add_application(
-                        company=lead.company,
-                        role=lead.role,
-                        tier=lead.tier,
-                        work_mode=lead.work_mode,
-                        channel="both" if lead.apply_url else "email",
-                        status="drafted",
-                        contact_email=lead.contact_email,
-                        apply_url=lead.apply_url,
-                        notes=f"{lead.notes} [Draft saved; SMTP retry pending]".strip(),
-                    )
-                    if created:
-                        drafts_created += 1
-            else:
-                created, _ = add_application(
-                    company=lead.company,
-                    role=lead.role,
-                    tier=lead.tier,
-                    work_mode=lead.work_mode,
-                    channel="both" if lead.apply_url else "email",
-                    status="drafted",
-                    contact_email=lead.contact_email,
-                    apply_url=lead.apply_url,
-                    notes=f"{lead.notes} [Draft ready; configure GMAIL_APP_PASSWORD to auto-send]".strip(),
-                )
-                if created:
-                    drafts_created += 1
+            created, _ = add_application(
+                company=lead.company,
+                role=lead.role,
+                tier=lead.tier,
+                work_mode=lead.work_mode,
+                channel="both" if lead.apply_url else "email",
+                status="drafted",
+                contact_email=lead.contact_email,
+                apply_url=lead.apply_url,
+                notes=f"{lead.notes} [Queued for 1/day SMTP send]".strip(),
+            )
+            if created:
+                drafts_created += 1
         else:
             created, _ = add_application(
                 company=lead.company,
@@ -140,11 +103,28 @@ def main() -> int:
             if created:
                 web_logged += 1
 
+    # 3. Enforce strict daily pacing (default: 1 email per day in Africa/Addis_Ababa time)
+    already_sent_today = count_sent_today(load_data())
+    remaining_today = max(0, daily_email_limit - already_sent_today)
+    flushed: dict = {"sent": 0, "failed": 0, "sent_companies": []}
+    if is_mailer_configured() and remaining_today > 0:
+        flushed = send_pending_drafts(max_per_batch=remaining_today, delay_seconds=3.0)
+
+    emails_sent = int(flushed.get("sent", 0))
+    sent_companies = flushed.get("sent_companies", [])
+    sent_note = f" ({', '.join(sent_companies)})" if sent_companies else ""
+    if already_sent_today >= daily_email_limit and emails_sent == 0:
+        sent_note = f" (daily limit {daily_email_limit}/day already met)"
+
+    mid_stats = compute_stats(load_data())
+    queue_remaining = mid_stats.get("by_status", {}).get("drafted", 0)
+
     summary = (
         f"Automated cloud run: found {len(leads)} new leads "
         f"(ET {eth_found}, AF {af_found}, GL {gl_found}); "
-        f"auto-sent {emails_sent} emails, saved {drafts_created} drafts, "
-        f"queued {web_logged} web portals, synced {sync_res['replies']} replies."
+        f"sent {emails_sent}/{daily_email_limit} email today{sent_note}, "
+        f"queued {drafts_created} new drafts ({queue_remaining} days in queue), "
+        f"logged {web_logged} web portals, synced {sync_res['replies']} replies."
     )
     append_run_log(
         ethiopia_found=eth_found,
@@ -175,7 +155,7 @@ def main() -> int:
             "## Internship Finder Analytics",
             f"**{summary}**",
             "",
-            "| Total Tracked | Applied | Drafted | Web Queue | Replied | Interview | Ignored | Rejected |",
+            "| Total Tracked | Applied | Queued (1/day) | Web Queue | Replied | Interview | Ignored | Rejected |",
             "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
             f"| {final_stats['total']} | {final_stats['submitted']} | {st.get('drafted', 0)} | {st.get('web_todo', 0)} | {st.get('replied', 0)} | {st.get('interview', 0)} | {st.get('ignored', 0)} | {st.get('rejected', 0)} |",
             "",
