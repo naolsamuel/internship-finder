@@ -706,17 +706,23 @@ def matches_role(title: str, description: str = "", allow_untagged_frontend: boo
 def fetch_etcareers_it() -> list[dict[str, str]]:
     """Fetch live Ethiopian IT/Software postings from etcareers.com."""
     out: list[dict[str, str]] = []
+    browser_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    }
     try:
-        r = requests.get("https://etcareers.com/s/it-jobs-in-ethiopia", headers=HEADERS, timeout=10)
+        r = requests.get("https://etcareers.com/s/it-jobs-in-ethiopia", headers=browser_headers, timeout=10)
         if r.status_code != 200:
             return out
         soup = BeautifulSoup(r.text, "html.parser")
         for a in soup.select('a[href*="/jobs/"]'):
             href = str(a.get("href", "")).strip()
-            if not href or href == "/jobs/new":
+            if not href or href in ("/jobs", "/jobs/new"):
                 continue
             title = " ".join(a.get_text(" ", strip=True).split())
-            if len(title) < 6:
+            if len(title) < 6 or any(bad in title.lower() for bad in SENIOR_BLOCKLIST):
+                continue
+            if not any(k in title.lower() for k in ("intern", "software", "developer", "web", "frontend", "front-end", "engineer", "it ")):
                 continue
             full_url = href if href.startswith("http") else f"https://etcareers.com{href}"
             out.append({"company": title[:65], "role": "IT / Software Role (Ethiopia)", "url": full_url})
@@ -732,7 +738,7 @@ def fetch_hn_whoishiring() -> list[dict[str, str]]:
     out: list[dict[str, str]] = []
     try:
         search = requests.get(
-            "https://hn.algolia.com/api/v1/search_by_date?query=Who+is+hiring&tags=story,author_whoishiring&hitsPerPage=3",
+            "https://hn.algolia.com/api/v1/search_by_date?query=Who+is+hiring&tags=story,author_whoishiring&hitsPerPage=10",
             headers=HEADERS,
             timeout=10,
         )
@@ -743,6 +749,8 @@ def fetch_hn_whoishiring() -> list[dict[str, str]]:
             return out
         children: list[dict[str, Any]] = []
         for hit in hits:
+            if "who is hiring" not in str(hit.get("title", "")).lower():
+                continue
             story_id = hit.get("objectID")
             if not story_id:
                 continue

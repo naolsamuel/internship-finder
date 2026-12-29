@@ -39,6 +39,26 @@ logging.basicConfig(
 logger = logging.getLogger("internship.runner")
 
 
+def _queue_email_lead(lead, profile: dict, tag: str) -> bool:
+    """Compose cover letter, save local draft, and add a queued email lead to the tracker."""
+    _subject, body = compose_cover_letter(
+        lead.company, lead.role, lead.tier, lead.work_mode, profile
+    )
+    save_local_draft(lead.company, body)
+    created, _ = add_application(
+        company=lead.company,
+        role=lead.role,
+        tier=lead.tier,
+        work_mode=lead.work_mode,
+        channel="both" if lead.apply_url else "email",
+        status="drafted",
+        contact_email=lead.contact_email,
+        apply_url=lead.apply_url,
+        notes=f"{lead.notes} {tag}".strip(),
+    )
+    return created
+
+
 def main() -> int:
     ensure_seeded()
     profile = load_profile()
@@ -72,22 +92,7 @@ def main() -> int:
 
     for lead in leads:
         if lead.contact_email and is_email_domain_valid(lead.contact_email):
-            _subject, body = compose_cover_letter(
-                lead.company, lead.role, lead.tier, lead.work_mode, profile
-            )
-            save_local_draft(lead.company, body)
-            created, _ = add_application(
-                company=lead.company,
-                role=lead.role,
-                tier=lead.tier,
-                work_mode=lead.work_mode,
-                channel="both" if lead.apply_url else "email",
-                status="drafted",
-                contact_email=lead.contact_email,
-                apply_url=lead.apply_url,
-                notes=f"{lead.notes} [Queued for 1/day SMTP send]".strip(),
-            )
-            if created:
+            if _queue_email_lead(lead, profile, "[Queued for 1/day SMTP send]"):
                 drafts_created += 1
         else:
             created, _ = add_application(
@@ -103,7 +108,21 @@ def main() -> int:
             if created:
                 web_logged += 1
 
-    # 3. Enforce strict daily pacing (default: 1 email per day in Africa/Addis_Ababa time)
+    # 3. Auto-refill buffer if fewer than 5 email-bearing drafts remain in queue
+    pre_stats = compute_stats(load_data())
+    if pre_stats.get("by_status", {}).get("drafted", 0) < 5:
+        extra_leads = discover_leads(
+            target_ethiopia=10,
+            target_africa=8,
+            target_global=10,
+            enrich_emails=True,
+        )
+        for lead in extra_leads:
+            if lead.contact_email and is_email_domain_valid(lead.contact_email):
+                if _queue_email_lead(lead, profile, "[Auto-refill for 1/day SMTP send]"):
+                    drafts_created += 1
+
+    # 4. Enforce strict daily pacing (default: 1 email per day in Africa/Addis_Ababa time)
     already_sent_today = count_sent_today(load_data())
     remaining_today = max(0, daily_email_limit - already_sent_today)
     flushed: dict = {"sent": 0, "failed": 0, "sent_companies": []}
