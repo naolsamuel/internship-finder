@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T16:58:49+03:00",
+  "updated_at": "2027-01-01T17:37:55+03:00",
   "ignored_after_days": 10,
   "applications": [
     {
@@ -1320,17 +1320,17 @@
       "tier": "ethiopia",
       "work_mode": "onsite",
       "channel": "both",
-      "status": "drafted",
+      "status": "applied",
       "contact_email": "info@epioncss.com",
       "recruiter": "",
       "apply_url": "https://epioncss.com",
-      "gmail_thread_id": "",
+      "gmail_thread_id": "<179881427386.2426.14653010696926728197@gmail.com>",
       "gmail_draft_id": "",
-      "notes": "Gollagul Tower, 22 Mazoria, Addis Ababa; ongoing web & custom software internships. [Queued for 1/day SMTP send]",
+      "notes": "Gollagul Tower, 22 Mazoria, Addis Ababa; ongoing web & custom software internships. [Queued for 1/day SMTP send] [Auto-sent via SMTP]",
       "reply_summary": "",
       "created_at": "2026-12-30T00:37:44+03:00",
-      "applied_at": "",
-      "updated_at": "2026-12-30T00:37:44+03:00"
+      "applied_at": "2027-01-01T17:37:55+03:00",
+      "updated_at": "2027-01-01T17:37:55+03:00"
     },
     {
       "id": "APP-0071",
@@ -2015,6 +2015,44 @@
       "created_at": "2026-12-31T16:58:47+03:00",
       "applied_at": "",
       "updated_at": "2026-12-31T16:58:47+03:00"
+    },
+    {
+      "id": "APP-0107",
+      "company": "C DATA & MEAL Information Specialist II Compassion International",
+      "role": "IT / Software Role (Ethiopia)",
+      "tier": "ethiopia",
+      "work_mode": "onsite",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://etcareers.com/jobs/data-meal-information-specialist-ii-8ae446a8",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Discovered live via ETCareers Ethiopia IT board.",
+      "reply_summary": "",
+      "created_at": "2027-01-01T17:37:53+03:00",
+      "applied_at": "",
+      "updated_at": "2027-01-01T17:37:53+03:00"
+    },
+    {
+      "id": "APP-0108",
+      "company": "16 Job Vacancies in Banking, IT, Audit and Management – 2026 Ramm",
+      "role": "IT / Software Role (Ethiopia)",
+      "tier": "ethiopia",
+      "work_mode": "onsite",
+      "channel": "web",
+      "status": "web_todo",
+      "contact_email": "",
+      "recruiter": "",
+      "apply_url": "https://etcareers.com/jobs/16-job-vacancies-in-banking-it-audit-and-management-2026-80d98188",
+      "gmail_thread_id": "",
+      "gmail_draft_id": "",
+      "notes": "Discovered live via ETCareers Ethiopia IT board.",
+      "reply_summary": "",
+      "created_at": "2027-01-01T17:37:53+03:00",
+      "applied_at": "",
+      "updated_at": "2027-01-01T17:37:53+03:00"
     }
   ],
   "run_logs": [
@@ -2257,6 +2295,17 @@
       "web_logged": 5,
       "replies_found": 0,
       "summary": "Automated cloud run: found 7 new leads (ET 5, AF 0, GL 2); sent 1/1 email today (Vintage Technologies PLC (marketing@vintechplc.com)), queued 2 new drafts (25 days in queue), logged 5 web portals, synced 0 replies."
+    },
+    {
+      "timestamp": "2027-01-01T17:37:55+03:00",
+      "ethiopia_found": 2,
+      "africa_found": 0,
+      "global_found": 0,
+      "drafts_created": 0,
+      "emails_sent": 1,
+      "web_logged": 2,
+      "replies_found": 0,
+      "summary": "Automated cloud run: found 2 new leads (ET 2, AF 0, GL 0); sent 1/1 email today (Epion Computer Solutions (info@epioncss.com)), queued 0 new drafts (24 days in queue), logged 2 web portals, synced 0 replies."
     }
   ]
 }
